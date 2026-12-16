@@ -47,3 +47,11 @@ La clave de Zernio no va en variables: se pega en **Ajustes** de cada espacio (u
 
 ## Tareas programadas y plan Hobby
 Hobby solo permite tareas diarias, así que `vercel.json` las ejecuta una vez al día. Para el piloto (mensajes programados, secuencias), conviene un cron externo gratuito que llame cada minuto a `/api/cron/jobs` y `/api/cron/sequences` con la cabecera `Authorization: Bearer <CRON_SECRET>`. En Pro se puede volver a `* * * * *`. Las respuestas a mensajes entrantes **no** dependen del cron: salen al momento.
+
+## Fase 2 · Asistente con datos reales (16/12/2026)
+- Migración 00019: `workspaces.restaurant_id` y `workspaces.restaurant_web_url` (solo `https://dominio`). Aplicada en el Supabase de prueba.
+- `lib/restaurant-facts.ts`: lee `POST {web}/api/quotes {restaurantId, action:'facts'}` (solo carta publicada), con caché de 5 minutos y tiempo máximo de 4 s.
+- Con restaurante enlazado, el nodo de IA responde **solo** con esos datos y sus reglas, a temperatura 0,3 como máximo. Si no puede leerlos, **no responde**.
+- `RESTAURANT_WEB_BYPASS` (opcional, secreto): para leer una web en Preview protegida por Vercel.
+- Mientras no exista el botón de Studio (fase 3), el enlace se hace a mano en la base de datos.
+- Pruebas: `lib/restaurant-facts.test.ts`. vitest 97/97, tsc y eslint limpios.

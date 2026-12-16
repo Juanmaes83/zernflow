@@ -3,6 +3,7 @@ import type { Database } from "@/lib/types/database";
 import type { FlowExecutionContext, AiResponseNodeData } from "../types";
 import { createZernioClient } from "@/lib/zernio-client";
 import { generateText, createGateway } from "ai";
+import { fetchRestaurantFacts, groundedSystemPrompt } from "@/lib/restaurant-facts";
 
 // Halt the run: continuing would let a downstream Send Message deliver the
 // literal "{{ai_response}}" token to the contact (same pause mechanism as
@@ -27,7 +28,7 @@ export async function executeAiResponse(
   // Get workspace for Zernio API key + AI Gateway key
   const { data: workspace } = await supabase
     .from("workspaces")
-    .select("late_api_key_encrypted, ai_api_key")
+    .select("late_api_key_encrypted, ai_api_key, restaurant_id, restaurant_web_url")
     .eq("id", context.workspaceId)
     .single();
 
@@ -97,15 +98,29 @@ export async function executeAiResponse(
     }
   }
 
+  // Restaurant Studio: con restaurante enlazado, solo se responde con sus datos reales publicados.
+  let system = data.systemPrompt || "You are a helpful customer support agent.";
+  let temperature = data.temperature ?? 0.7;
+  const ws = workspace as typeof workspace & { restaurant_id?: string | null; restaurant_web_url?: string | null };
+  if (ws.restaurant_id) {
+    const facts = await fetchRestaurantFacts(ws.restaurant_web_url, ws.restaurant_id);
+    if (!facts) {
+      console.error("Restaurant facts unavailable; AI reply skipped for workspace:", context.workspaceId);
+      return cancelRun(supabase, sessionId);
+    }
+    system = groundedSystemPrompt(facts, data.systemPrompt);
+    temperature = Math.min(temperature, 0.3);
+  }
+
   try {
     const model = data.model || "openai/gpt-4o-mini";
     const aiGatewayKey = workspace.ai_api_key || process.env.AI_GATEWAY_API_KEY;
     const gw = createGateway({ apiKey: aiGatewayKey || undefined });
     const result = await generateText({
       model: gw(model),
-      system: data.systemPrompt || "You are a helpful customer support agent.",
+      system,
       messages: aiMessages,
-      temperature: data.temperature ?? 0.7,
+      temperature,
       maxOutputTokens: data.maxTokens ?? 500,
     });
 
