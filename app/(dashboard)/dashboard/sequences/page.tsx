@@ -20,7 +20,7 @@ const statusConfig: Record<SequenceStatus, { label: string; classes: string }> =
 };
 
 function formatDate(dateString: string) {
-  return new Date(dateString).toLocaleDateString("en-US", {
+  return new Date(dateString).toLocaleDateString("es-ES", {
     month: "short",
     day: "numeric",
     year: "numeric",
@@ -62,9 +62,9 @@ export default async function SequencesPage() {
       <div className="border-b border-border px-8 py-6">
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-2xl font-bold">Sequences</h1>
+            <h1 className="text-2xl font-bold">Secuencias</h1>
             <p className="mt-1 text-sm text-muted-foreground">
-              Create drip campaigns to nurture contacts over time
+              Mensajes programados en varios pasos
             </p>
           </div>
           <CreateSequenceButton />

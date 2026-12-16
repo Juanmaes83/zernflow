@@ -61,7 +61,7 @@ export function VersionHistoryPanel({
   }
 
   function formatDate(dateString: string) {
-    return new Date(dateString).toLocaleDateString("en-US", {
+    return new Date(dateString).toLocaleDateString("es-ES", {
       month: "short",
       day: "numeric",
       hour: "numeric",

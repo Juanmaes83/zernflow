@@ -60,7 +60,7 @@ const statusConfig: Record<
 
 function formatDate(dateStr: string | null): string {
   if (!dateStr) return "Not scheduled";
-  return new Date(dateStr).toLocaleDateString([], {
+  return new Date(dateStr).toLocaleDateString("es-ES", {
     month: "short",
     day: "numeric",
     year: "numeric",
@@ -145,9 +145,9 @@ export function BroadcastsView({
       <div className="border-b border-border px-8 py-6">
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-2xl font-bold">Broadcasts</h1>
+            <h1 className="text-2xl font-bold">Difusiones</h1>
             <p className="mt-1 text-sm text-muted-foreground">
-              Send messages to multiple contacts at once
+              Envía un mensaje a varios clientes a la vez (solo a quien lo haya aceptado)
             </p>
           </div>
           <button

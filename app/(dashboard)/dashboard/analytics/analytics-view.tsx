@@ -79,7 +79,7 @@ function getDateRange(range: TimeRange): { start: string; end: string } {
 }
 
 function formatShortDate(dateStr: string): string {
-  return new Date(dateStr).toLocaleDateString([], {
+  return new Date(dateStr).toLocaleDateString("es-ES", {
     month: "short",
     day: "numeric",
   });
@@ -413,9 +413,9 @@ export function AnalyticsView({
       <div className="border-b border-border px-8 py-6">
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-2xl font-bold">Analytics</h1>
+            <h1 className="text-2xl font-bold">Estadísticas</h1>
             <p className="mt-1 text-sm text-muted-foreground">
-              Monitor your workspace performance
+              Cómo funciona la atención automática
             </p>
           </div>
 

@@ -1065,3 +1065,6 @@ alter table public.workspaces
   add column if not exists restaurant_id uuid,
   add column if not exists restaurant_web_url text
     check (restaurant_web_url is null or restaurant_web_url ~ '^https://[a-z0-9.-]+(:[0-9]+)?/?$');
+-- Restaurant Studio · Atención 24/7 (fase 4): botón «Apagar bot».
+-- Apagado: los mensajes y comentarios siguen entrando en la Bandeja, pero ningún flujo ni la IA responde.
+alter table public.workspaces add column if not exists bot_enabled boolean not null default true;

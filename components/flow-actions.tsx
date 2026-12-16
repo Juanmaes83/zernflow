@@ -86,14 +86,14 @@ export function DeleteFlowButton({
 
       if (!res.ok) {
         console.error("Failed to delete flow");
-        alert("Failed to delete flow. Please try again.");
+        alert("No se ha podido borrar el flujo. Inténtalo de nuevo.");
         return;
       }
 
       router.refresh();
     } catch (err) {
       console.error("Failed to delete flow:", err);
-      alert("Failed to delete flow. Please try again.");
+      alert("No se ha podido borrar el flujo. Inténtalo de nuevo.");
     } finally {
       setDeleting(false);
     }
@@ -123,8 +123,8 @@ export function DeleteFlowButton({
       </button>
       <ConfirmDialog
         open={confirmOpen}
-        title="Delete flow"
-        message={`"${flow.name}" and its triggers, versions, and run history will be permanently deleted. This cannot be undone.`}
+        title="Borrar flujo"
+        message={`Se borrarán para siempre «${flow.name}», sus disparadores, versiones e historial. No se puede deshacer.`}
         confirmLabel="Delete"
         destructive
         onConfirm={() => {
@@ -155,15 +155,15 @@ export function ImportFlowButton() {
       const data = JSON.parse(text);
 
       if (!isValidFlowData(data)) {
-        throw new Error("Invalid flow file. Expected name, nodes, and edges.");
+        throw new Error("Archivo de flujo no válido: faltan el nombre, los nodos o las conexiones.");
       }
 
       setPreview(data);
     } catch (err) {
       if (err instanceof SyntaxError) {
-        setError("Invalid JSON file");
+        setError("Archivo JSON no válido");
       } else {
-        setError(err instanceof Error ? err.message : "Invalid file");
+        setError(err instanceof Error ? err.message : "Archivo no válido");
       }
       setTimeout(() => setError(null), 4000);
     } finally {
@@ -197,7 +197,7 @@ export function ImportFlowButton() {
           const err = await res.json();
           errorMsg = err.error || errorMsg;
         } catch {
-          errorMsg = `Server returned ${res.status}`;
+          errorMsg = `El servidor respondió ${res.status}`;
         }
         throw new Error(errorMsg);
       }
@@ -236,7 +236,7 @@ export function ImportFlowButton() {
         ) : (
           <Upload className="h-4 w-4" />
         )}
-        {importing ? "Importing..." : "Import"}
+        {importing ? "Importando…" : "Importar"}
       </button>
 
       {error && (
@@ -268,7 +268,7 @@ export function ImportFlowButton() {
                 onClick={() => setPreview(null)}
                 className="flex-1 rounded-lg border border-border px-4 py-2 text-sm font-medium text-foreground hover:bg-muted transition-colors"
               >
-                Cancel
+                Cancelar
               </button>
               <button
                 onClick={handleConfirmImport}
@@ -276,7 +276,7 @@ export function ImportFlowButton() {
                 className="flex-1 inline-flex items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:opacity-90 disabled:opacity-50 transition-opacity"
               >
                 {importing && <Loader2 className="h-4 w-4 animate-spin" />}
-                {importing ? "Importing..." : "Import"}
+                {importing ? "Importando…" : "Importar"}
               </button>
             </div>
           </div>
