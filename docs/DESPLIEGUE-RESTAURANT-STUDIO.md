@@ -66,3 +66,10 @@ Hobby solo permite tareas diarias, así que `vercel.json` las ejecuta una vez al
   - Hecho: entrar y registrarse (errores de Supabase traducidos en `lib/auth-errors-es.ts`), menú, Ajustes, Equipo, Canales, Bandeja, lista de Flujos y cabeceras de Clientes, Difusiones, Secuencias, Estadísticas y Captación. Fechas en formato español.
   - **Pendiente:** el editor de flujos por dentro (paneles y nodos), Difusiones, Secuencias, Estadísticas, Captación y Plantillas por dentro, y la ficha de cliente. Son pantallas que el dueño usa poco, o que configuramos nosotros.
 - Pruebas: `lib/bot-switch.test.ts` y `lib/auth-errors-es.test.ts`. vitest 101/101, tsc y eslint sin errores.
+
+## Fase 3 · Conectar desde Studio (16/12/2026)
+- `GET /dashboard/conectar?restaurant=<id>&web=<https://origen>&name=<nombre>` (`app/(dashboard)/dashboard/conectar/route.ts` y `lib/restaurant-connect.ts`).
+- Si no hay sesión, pide entrar y vuelve solo a esa ruta (`safeNext`, también en el middleware).
+- Un espacio por restaurante: usa el suyo si ya existe; si no, enlaza el actual si está libre; si no, crea uno nuevo con el cliente de servicio, porque RLS no permite crear espacios desde el navegador. Deja la cookie del espacio y lleva a Canales con un aviso.
+- `RESTAURANT_WEB_ORIGINS` (opcional, separado por comas): webs permitidas.
+- Pruebas: `lib/restaurant-connect.test.ts`. vitest 109/109, tsc y eslint sin errores.

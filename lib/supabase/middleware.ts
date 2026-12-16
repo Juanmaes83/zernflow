@@ -57,6 +57,10 @@ export async function updateSession(request: NextRequest) {
   if (!user && isDashboard) {
     const url = request.nextUrl.clone();
     url.pathname = "/login";
+    // Restaurant Studio: tras entrar, vuelve a «Conectar» con el restaurante (solo esa ruta; ver safeNext).
+    url.search = pathname === "/dashboard/conectar"
+      ? `?next=${encodeURIComponent(pathname + request.nextUrl.search)}`
+      : "";
     const redirectResponse = NextResponse.redirect(url);
     // Forward any refreshed session cookies
     supabaseResponse.cookies.getAll().forEach((cookie) => {

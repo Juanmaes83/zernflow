@@ -1,5 +1,6 @@
 "use client";
 
+import { safeNext } from "@/lib/restaurant-connect";
 import { authErrorEs } from "@/lib/auth-errors-es";
 import { useState } from "react";
 import Image from "next/image";
@@ -31,7 +32,7 @@ export default function LoginPage() {
       return;
     }
 
-    router.push("/dashboard");
+    router.push(safeNext(new URLSearchParams(window.location.search).get("next")));
     router.refresh();
   }
 
