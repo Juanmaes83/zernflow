@@ -75,6 +75,8 @@ export interface Database {
           late_api_key_encrypted: string | null;
           ai_api_key: string | null;
           ai_provider: string;
+          restaurant_id: string | null;
+          restaurant_web_url: string | null;
           global_keywords: Json | null;
           created_at: string;
           updated_at: string;
@@ -86,6 +88,8 @@ export interface Database {
           late_api_key_encrypted?: string | null;
           ai_api_key?: string | null;
           ai_provider?: string;
+          restaurant_id?: string | null;
+          restaurant_web_url?: string | null;
           global_keywords?: Json | null;
           created_at?: string;
           updated_at?: string;
@@ -97,6 +101,8 @@ export interface Database {
           late_api_key_encrypted?: string | null;
           ai_api_key?: string | null;
           ai_provider?: string;
+          restaurant_id?: string | null;
+          restaurant_web_url?: string | null;
           global_keywords?: Json | null;
           updated_at?: string;
         };
