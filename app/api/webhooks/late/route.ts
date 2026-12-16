@@ -9,6 +9,7 @@ import { processComment } from "@/lib/comment-processor";
 import type { Database } from "@/lib/types/database";
 import { messagePreview } from "@/lib/message-preview";
 import { checkSignature, dedupeKey } from "@/lib/webhook-guard";
+import { isBotEnabled } from "@/lib/bot-switch";
 
 // ── Zernio API webhook payload ───────────────────────────────────────────────
 
@@ -269,7 +270,8 @@ async function processMessageEvent(
 
   // ── Flow engine ───────────────────────────────────────────────────────────
 
-  if (!conversation.is_automation_paused) {
+  // «Apagar bot»: el mensaje ya está en la Bandeja, pero no se ejecuta ningún flujo.
+  if (!conversation.is_automation_paused && (await isBotEnabled(supabase, channel.workspace_id))) {
     const incomingMessage = {
       text: msg.text || undefined,
       postbackPayload: metadata?.postbackPayload || undefined,
@@ -355,6 +357,11 @@ async function handleCommentWebhook(
 
   if (!(await claimWebhookEvent(supabase, dedupeKey(eventId, "comment", payload.comment.id)))) {
     return NextResponse.json({ ok: true, skipped: true, reason: "duplicate_event" });
+  }
+
+  // «Apagar bot»: con el bot apagado no se responde a comentarios.
+  if (!(await isBotEnabled(supabase, channel.workspace_id))) {
+    return NextResponse.json({ ok: true, skipped: true, reason: "bot_off" });
   }
 
   // Ack before processing (same 5s delivery budget as messages); processComment

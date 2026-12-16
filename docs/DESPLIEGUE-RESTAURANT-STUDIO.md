@@ -55,3 +55,14 @@ Hobby solo permite tareas diarias, así que `vercel.json` las ejecuta una vez al
 - `RESTAURANT_WEB_BYPASS` (opcional, secreto): para leer una web en Preview protegida por Vercel.
 - Mientras no exista el botón de Studio (fase 3), el enlace se hace a mano en la base de datos.
 - Pruebas: `lib/restaurant-facts.test.ts`. vitest 97/97, tsc y eslint limpios.
+
+## Fase 4 · Español, marca y «Apagar bot» (16/12/2026)
+- **Apagar bot:** migración 00020 (`workspaces.bot_enabled`, encendido por defecto; aplicada en prueba).
+  - El interruptor está arriba del todo en **Ajustes** y se guarda al momento.
+  - Apagado: los mensajes y comentarios siguen llegando a la Bandeja, pero ningún flujo ni la IA responde.
+  - Código: `lib/bot-switch.ts` y el webhook.
+- **Marca:** título «Atención 24/7 · Restaurant Studio», idioma `es`, sin indexar en buscadores y sin portada pública (`/` lleva a la aplicación).
+- **Español:**
+  - Hecho: entrar y registrarse (errores de Supabase traducidos en `lib/auth-errors-es.ts`), menú, Ajustes, Equipo, Canales, Bandeja, lista de Flujos y cabeceras de Clientes, Difusiones, Secuencias, Estadísticas y Captación. Fechas en formato español.
+  - **Pendiente:** el editor de flujos por dentro (paneles y nodos), Difusiones, Secuencias, Estadísticas, Captación y Plantillas por dentro, y la ficha de cliente. Son pantallas que el dueño usa poco, o que configuramos nosotros.
+- Pruebas: `lib/bot-switch.test.ts` y `lib/auth-errors-es.test.ts`. vitest 101/101, tsc y eslint sin errores.

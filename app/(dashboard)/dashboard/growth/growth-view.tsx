@@ -290,10 +290,10 @@ export function GrowthView({
         <div className="flex items-center justify-between">
           <div>
             <h1 className="text-2xl font-bold text-foreground">
-              Growth Tools
+              Captación
             </h1>
             <p className="mt-1 text-sm text-muted-foreground">
-              Comment-to-DM automation for lead capture and engagement
+              Responde por mensaje privado a quien comenta en tus publicaciones
             </p>
           </div>
           <button
@@ -827,7 +827,7 @@ function formatRelativeTime(dateStr: string): string {
   const diffDay = Math.floor(diffHour / 24);
   if (diffDay < 7) return `${diffDay}d ago`;
 
-  return new Date(dateStr).toLocaleDateString([], {
+  return new Date(dateStr).toLocaleDateString("es-ES", {
     month: "short",
     day: "numeric",
   });

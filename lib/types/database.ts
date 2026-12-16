@@ -77,6 +77,7 @@ export interface Database {
           ai_provider: string;
           restaurant_id: string | null;
           restaurant_web_url: string | null;
+          bot_enabled: boolean;
           global_keywords: Json | null;
           created_at: string;
           updated_at: string;
@@ -90,6 +91,7 @@ export interface Database {
           ai_provider?: string;
           restaurant_id?: string | null;
           restaurant_web_url?: string | null;
+          bot_enabled?: boolean;
           global_keywords?: Json | null;
           created_at?: string;
           updated_at?: string;
@@ -103,6 +105,7 @@ export interface Database {
           ai_provider?: string;
           restaurant_id?: string | null;
           restaurant_web_url?: string | null;
+          bot_enabled?: boolean;
           global_keywords?: Json | null;
           updated_at?: string;
         };

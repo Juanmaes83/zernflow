@@ -6,26 +6,12 @@ const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
   title: {
-    default: "ZernFlow - The Open Source ManyChat Alternative",
-    template: "%s | ZernFlow",
+    default: "Atención 24/7 · Restaurant Studio",
+    template: "%s · Atención 24/7",
   },
-  description:
-    "Automate DMs, comments, and flows across Instagram, Facebook, WhatsApp, Telegram, X, Bluesky, and Reddit. Free, self-hostable, and open source.",
-  metadataBase: new URL("https://zernflow.com"),
-  openGraph: {
-    title: "ZernFlow - The Open Source ManyChat Alternative",
-    description:
-      "Automate DMs, comments, and flows across Instagram, Facebook, WhatsApp, Telegram, X, Bluesky, and Reddit. Free, self-hostable, and open source.",
-    url: "https://zernflow.com",
-    siteName: "ZernFlow",
-    type: "website",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "ZernFlow - The Open Source ManyChat Alternative",
-    description:
-      "Automate DMs, comments, and flows across 7 platforms. Free, self-hostable, open source.",
-  },
+  description: "Atención automática por WhatsApp e Instagram para tu restaurante, con los datos reales de tu carta.",
+  metadataBase: new URL("https://restaurant-atencion-247.vercel.app"),
+  robots: { index: false, follow: false },
   icons: {
     icon: [
       { url: "/favicon.ico", sizes: "any" },
@@ -42,7 +28,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="es" suppressHydrationWarning>
       <head>
         <script
           dangerouslySetInnerHTML={{

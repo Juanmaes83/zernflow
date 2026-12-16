@@ -38,7 +38,7 @@ function formatDate(dateStr: string | null): string {
   if (diffDays === 0) return "Today";
   if (diffDays === 1) return "Yesterday";
   if (diffDays < 7) return `${diffDays}d ago`;
-  return date.toLocaleDateString([], { month: "short", day: "numeric" });
+  return date.toLocaleDateString("es-ES", { month: "short", day: "numeric" });
 }
 
 export function ContactsView({
@@ -81,9 +81,9 @@ export function ContactsView({
       <div className="border-b border-border px-8 py-6">
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-2xl font-bold">Contacts</h1>
+            <h1 className="text-2xl font-bold">Clientes</h1>
             <p className="mt-1 text-sm text-muted-foreground">
-              {contacts.length} contact{contacts.length !== 1 ? "s" : ""} in your workspace
+              {contacts.length} cliente{contacts.length !== 1 ? "s" : ""} en este restaurante
             </p>
           </div>
         </div>

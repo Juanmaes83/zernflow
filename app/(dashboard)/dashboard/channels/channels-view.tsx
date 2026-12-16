@@ -92,7 +92,7 @@ export function ChannelsView({
       const data = await res.json();
 
       if (!res.ok || data.error) {
-        setSyncMessage(data.error || "Failed to connect");
+        setSyncMessage(data.error || "No se ha podido conectar");
         setTimeout(() => setSyncMessage(null), 4000);
         return;
       }
@@ -101,7 +101,7 @@ export function ChannelsView({
         window.location.href = data.authUrl;
       }
     } catch {
-      setSyncMessage("Failed to start connection");
+      setSyncMessage("No se ha podido iniciar la conexión");
       setTimeout(() => setSyncMessage(null), 4000);
     } finally {
       setConnecting(null);
@@ -118,7 +118,7 @@ export function ChannelsView({
       const data = await res.json();
 
       if (!res.ok || data.error) {
-        setSyncMessage(data.error || "Sync failed");
+        setSyncMessage(data.error || "No se ha podido sincronizar");
         return;
       }
 
@@ -135,24 +135,24 @@ export function ChannelsView({
       const nothingChanged =
         created === 0 && updated === 0 && deactivated === 0 && conversationsImported === 0;
       if (failed.length > 0) {
-        setSyncMessage(`Could not save some channels: ${failed.join("; ")}`);
+        setSyncMessage(`No se han podido guardar algunos canales: ${failed.join("; ")}`);
       } else if (nothingChanged && syncedChannels.length === 0 && skipped.length > 0) {
         setSyncMessage(
-          `Nothing to connect: ZernFlow does not support ${skipped.join(", ")}`
+          `Nada que conectar: no se admite ${skipped.join(", ")}`
         );
       } else if (nothingChanged) {
-        setSyncMessage("All channels up to date");
+        setSyncMessage("Todos los canales al día");
       } else {
         const parts = [];
-        if (created > 0) parts.push(`${created} added`);
-        if (updated > 0) parts.push(`${updated} updated`);
-        if (deactivated > 0) parts.push(`${deactivated} deactivated`);
-        if (conversationsImported > 0) parts.push(`${conversationsImported} conversations imported`);
+        if (created > 0) parts.push(`${created} añadidos`);
+        if (updated > 0) parts.push(`${updated} actualizados`);
+        if (deactivated > 0) parts.push(`${deactivated} desactivados`);
+        if (conversationsImported > 0) parts.push(`${conversationsImported} conversaciones importadas`);
         setSyncMessage(parts.join(", "));
       }
       setTimeout(() => setSyncMessage(null), failed.length > 0 ? 10000 : 4000);
     } catch {
-      setSyncMessage("Failed to sync. Check your connection.");
+      setSyncMessage("No se ha podido sincronizar. Comprueba la conexión.");
     } finally {
       setSyncing(false);
     }
@@ -188,14 +188,14 @@ export function ChannelsView({
       const data = await res.json();
 
       if (!res.ok || data.error) {
-        setSyncMessage(data.error || "Failed to delete channel");
+        setSyncMessage(data.error || "No se ha podido borrar el canal");
         setTimeout(() => setSyncMessage(null), 4000);
         return;
       }
 
       setChannels((prev) => prev.filter((c) => c.id !== id));
     } catch {
-      setSyncMessage("Failed to delete channel. Check your connection.");
+      setSyncMessage("No se ha podido borrar el canal. Comprueba la conexión.");
       setTimeout(() => setSyncMessage(null), 4000);
     } finally {
       setDeletingId(null);
@@ -209,9 +209,9 @@ export function ChannelsView({
       <div className="border-b border-border px-8 py-6">
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-2xl font-bold">Channels</h1>
+            <h1 className="text-2xl font-bold">Canales</h1>
             <p className="mt-1 text-sm text-muted-foreground">
-              Your connected social media accounts from Zernio
+              Tu WhatsApp e Instagram conectados mediante Zernio
             </p>
           </div>
           <div className="flex items-center gap-3">
@@ -228,7 +228,7 @@ export function ChannelsView({
               <RefreshCw
                 className={cn("h-4 w-4", syncing && "animate-spin")}
               />
-              {syncing ? "Syncing..." : "Sync"}
+              {syncing ? "Sincronizando…" : "Sincronizar"}
             </button>
             <div className="relative" ref={pickerRef}>
               <button
@@ -236,7 +236,7 @@ export function ChannelsView({
                 className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:opacity-90 transition-opacity"
               >
                 <Plus className="h-4 w-4" />
-                Connect Channel
+                Conectar canal
               </button>
               {showPlatformPicker && (
                 <div className="absolute right-0 top-full z-50 mt-2 w-56 rounded-xl border border-border bg-card p-2 shadow-lg">
@@ -268,18 +268,17 @@ export function ChannelsView({
           <div className="flex flex-col items-center justify-center py-20">
             <Plug className="h-10 w-10 text-muted-foreground/40" />
             <p className="mt-3 text-sm font-medium text-muted-foreground">
-              No channels yet
+              Aún no hay canales
             </p>
             <p className="mt-1 max-w-xs text-center text-xs text-muted-foreground/70">
-              Connect a social media account to start building flows and
-              automating conversations.
+              Conecta WhatsApp o Instagram para que el asistente empiece a responder.
             </p>
             <button
               onClick={() => setShowPlatformPicker(true)}
               className="mt-4 inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:opacity-90 transition-opacity"
             >
               <Plus className="h-4 w-4" />
-              Connect Channel
+              Conectar canal
             </button>
           </div>
         ) : (
@@ -350,8 +349,8 @@ export function ChannelsView({
                         )}
                         title={
                           channel.is_active
-                            ? "Channel is active. Click to deactivate."
-                            : "Channel is inactive. Click to activate."
+                            ? "Canal activo. Pulsa para desactivarlo."
+                            : "Canal inactivo. Pulsa para activarlo."
                         }
                       >
                         {channel.is_active ? (
@@ -364,7 +363,7 @@ export function ChannelsView({
                         onClick={() => setChannelToDelete(channel)}
                         disabled={deletingId === channel.id}
                         className="rounded-lg p-2 text-muted-foreground hover:bg-red-100 hover:text-red-600 transition-colors"
-                        title="Delete channel"
+                        title="Borrar canal"
                       >
                         {deletingId === channel.id ? (
                           <Loader2 className="h-4 w-4 animate-spin" />
@@ -392,11 +391,11 @@ export function ChannelsView({
                             : "bg-muted-foreground"
                         )}
                       />
-                      {channel.is_active ? "Active" : "Inactive"}
+                      {channel.is_active ? "Activo" : "Inactivo"}
                     </span>
                     <span className="text-[10px] text-muted-foreground">
-                      Connected{" "}
-                      {new Date(channel.created_at).toLocaleDateString([], {
+                      Conectado el{" "}
+                      {new Date(channel.created_at).toLocaleDateString("es-ES", {
                         month: "short",
                         day: "numeric",
                       })}
@@ -429,7 +428,7 @@ export function ChannelsView({
                               ? "border-green-200 bg-green-50 text-green-600"
                               : "border-border bg-card text-muted-foreground/60 hover:bg-muted hover:text-muted-foreground"
                           )}
-                          title={copiedId === channel.id ? "Copied!" : "Copy DM link"}
+                          title={copiedId === channel.id ? "¡Copiado!" : "Copiar enlace de mensaje"}
                         >
                           {copiedId === channel.id ? (
                             <Check className="h-3 w-3" />
@@ -449,13 +448,13 @@ export function ChannelsView({
 
       <ConfirmDialog
         open={!!channelToDelete}
-        title="Delete channel?"
-        message={`This disconnects ${
+        title="¿Borrar canal?"
+        message={`Se desconecta ${
           channelToDelete?.display_name ??
           channelToDelete?.username ??
-          (channelToDelete ? platformLabel(channelToDelete.platform) : "this channel")
-        } from Zernio and permanently deletes its conversations, contact links, and stats in Zernflow. This cannot be undone.`}
-        confirmLabel="Delete"
+          (channelToDelete ? platformLabel(channelToDelete.platform) : "este canal")
+        } de Zernio y se borran para siempre sus conversaciones, contactos vinculados y estadísticas. No se puede deshacer.`}
+        confirmLabel="Borrar"
         destructive
         onConfirm={handleDelete}
         onCancel={() => setChannelToDelete(null)}

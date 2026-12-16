@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
+import { BotSwitch } from "@/components/settings/bot-switch";
 
 interface WorkspaceSettings {
   id: string;
@@ -27,6 +28,7 @@ interface WorkspaceSettings {
   hasApiKey: boolean;
   hasAiKey: boolean;
   globalKeywords: string[];
+  botEnabled: boolean;
 }
 
 interface TestResult {
@@ -87,7 +89,7 @@ export function SettingsView({
       if (!res.ok || data.error) {
         setTestResult({
           success: false,
-          error: data.error || `Connection failed (${res.status})`,
+          error: res.status === 401 || res.status === 403 ? "La clave no es válida o no tiene permisos." : `No se ha podido conectar (${res.status}).`,
         });
         return;
       }
@@ -103,7 +105,7 @@ export function SettingsView({
     } catch {
       setTestResult({
         success: false,
-        error: "Could not reach the Zernio API. Please check your network connection.",
+        error: "No se ha podido contactar con Zernio. Comprueba la conexión.",
       });
     } finally {
       setTesting(false);
@@ -151,7 +153,7 @@ export function SettingsView({
       setTimeout(() => setSaved(false), 3000);
     } catch (err) {
       console.error("Failed to save settings:", err);
-      setError(err instanceof Error ? err.message : "Failed to save settings. Please try again.");
+      setError(err instanceof Error && /[áéíóúñ¿]/i.test(err.message) ? err.message : "No se han podido guardar los cambios. Inténtalo de nuevo.");
     } finally {
       setSaving(false);
     }
@@ -161,15 +163,16 @@ export function SettingsView({
     <div className="flex h-full flex-col">
       {/* Header */}
       <div className="border-b border-border px-8 py-6">
-        <h1 className="text-2xl font-bold">Settings</h1>
+        <h1 className="text-2xl font-bold">Ajustes</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Manage your workspace settings
+          Configura el restaurante y su atención automática
         </p>
       </div>
 
       {/* Settings form */}
       <div className="flex-1 overflow-auto">
         <div className="mx-auto max-w-2xl space-y-8 px-8 py-8">
+          <BotSwitch workspaceId={workspace.id} initial={workspace.botEnabled} />
           {/* Workspace name */}
           <section>
             <div className="flex items-center gap-2">
@@ -178,7 +181,7 @@ export function SettingsView({
             </div>
             <div className="mt-4">
               <label className="text-xs font-medium text-muted-foreground">
-                Workspace Name
+                Nombre del restaurante
               </label>
               <input
                 type="text"
@@ -195,24 +198,24 @@ export function SettingsView({
           <section>
             <div className="flex items-center gap-2">
               <Key className="h-4 w-4 text-muted-foreground" />
-              <h2 className="text-sm font-semibold">Zernio API Key</h2>
+              <h2 className="text-sm font-semibold">Clave de Zernio</h2>
             </div>
             <p className="mt-1 text-xs text-muted-foreground">
-              Your Zernio API key is used to connect with social media platforms.
-              {workspace.hasApiKey && " A key is currently configured."}
+              Zernio conecta tu WhatsApp e Instagram de forma oficial con Meta.
+              {workspace.hasApiKey && " Ya hay una clave guardada."}
             </p>
             <p className="mt-1.5 text-xs text-muted-foreground">
-              You can get your API key from your{" "}
+              Crea la clave en el{" "}
               <a
                 href="https://zernio.com/dashboard/settings/api"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-0.5 text-primary underline underline-offset-2 hover:opacity-80"
               >
-                Zernio dashboard
+                panel de Zernio
                 <ExternalLink className="h-3 w-3" />
               </a>
-              . Sign up at{" "}
+              . Si aún no tienes cuenta, regístrate en{" "}
               <a
                 href="https://zernio.com"
                 target="_blank"
@@ -221,7 +224,7 @@ export function SettingsView({
               >
                 zernio.com
               </a>{" "}
-              if you don&apos;t have an account yet.
+              .
             </p>
 
             <div className="mt-4 relative">
@@ -235,8 +238,8 @@ export function SettingsView({
                 }}
                 placeholder={
                   workspace.hasApiKey
-                    ? "Enter a new key to replace the current one"
-                    : "Enter your Zernio API key"
+                    ? "Pega una clave nueva para sustituir la actual"
+                    : "Pega tu clave de Zernio"
                 }
                 className="w-full rounded-lg border border-input bg-background px-3 py-2 pr-10 text-sm font-mono placeholder:text-muted-foreground placeholder:font-sans focus:outline-none focus:ring-2 focus:ring-ring"
               />
@@ -265,15 +268,15 @@ export function SettingsView({
                 ) : (
                   <Plug className="h-3.5 w-3.5" />
                 )}
-                {testing ? "Testing..." : "Test Connection"}
+                {testing ? "Probando…" : "Probar conexión"}
               </button>
 
               {testResult && testResult.success && (
                 <span className="flex items-center gap-1 text-xs text-green-600">
                   <Check className="h-3.5 w-3.5" />
-                  Connected ({testResult.accountCount}{" "}
-                  {testResult.accountCount === 1 ? "account" : "accounts"}{" "}
-                  found)
+                  Conectado ({testResult.accountCount}{" "}
+                  {testResult.accountCount === 1 ? "cuenta encontrada" : "cuentas encontradas"}
+                  )
                 </span>
               )}
 
@@ -287,7 +290,7 @@ export function SettingsView({
             {workspace.hasApiKey && !testResult && (
               <p className="mt-1.5 flex items-center gap-1 text-xs text-green-600">
                 <Check className="h-3 w-3" />
-                API key configured
+                Clave configurada
               </p>
             )}
           </section>
@@ -298,10 +301,10 @@ export function SettingsView({
           <section>
             <div className="flex items-center gap-2">
               <Sparkles className="h-4 w-4 text-muted-foreground" />
-              <h2 className="text-sm font-semibold">AI Gateway</h2>
+              <h2 className="text-sm font-semibold">Inteligencia artificial</h2>
             </div>
             <p className="mt-1 text-xs text-muted-foreground">
-              Required for the AI Response flow node. Uses{" "}
+              Necesaria para que el asistente responda con IA. Usa el{" "}
               <a
                 href="https://vercel.com/ai-gateway"
                 target="_blank"
@@ -311,8 +314,8 @@ export function SettingsView({
                 Vercel AI Gateway
                 <ExternalLink className="h-3 w-3" />
               </a>{" "}
-              to access OpenAI, Anthropic, and Google models with a single key.
-              {workspace.hasAiKey && " A key is currently configured."}
+              (una sola clave para modelos de OpenAI, Anthropic y Google).
+              {workspace.hasAiKey && " Ya hay una clave guardada."}
             </p>
 
             <div className="mt-4 relative">
@@ -322,8 +325,8 @@ export function SettingsView({
                 onChange={(e) => setAiKey(e.target.value)}
                 placeholder={
                   workspace.hasAiKey
-                    ? "Enter a new key to replace the current one"
-                    : "Enter your AI Gateway API key"
+                    ? "Pega una clave nueva para sustituir la actual"
+                    : "Pega tu clave del AI Gateway de Vercel"
                 }
                 className="w-full rounded-lg border border-input bg-background px-3 py-2 pr-10 text-sm font-mono placeholder:text-muted-foreground placeholder:font-sans focus:outline-none focus:ring-2 focus:ring-ring"
               />
@@ -343,7 +346,7 @@ export function SettingsView({
             {workspace.hasAiKey && (
               <p className="mt-1.5 flex items-center gap-1 text-xs text-green-600">
                 <Check className="h-3 w-3" />
-                AI Gateway key configured
+                Clave de IA configurada
               </p>
             )}
           </section>
@@ -354,10 +357,10 @@ export function SettingsView({
           <section>
             <div className="flex items-center gap-2">
               <Hash className="h-4 w-4 text-muted-foreground" />
-              <h2 className="text-sm font-semibold">Global Keywords</h2>
+              <h2 className="text-sm font-semibold">Palabras clave generales</h2>
             </div>
             <p className="mt-1 text-xs text-muted-foreground">
-              Keywords that trigger flows across all channels. Flow-specific triggers take priority over global keywords.
+              Palabras que activan flujos en todos los canales. Los disparadores de cada flujo tienen prioridad.
             </p>
 
             {/* Keyword input */}
@@ -372,7 +375,7 @@ export function SettingsView({
                     addKeyword();
                   }
                 }}
-                placeholder="Add a keyword..."
+                placeholder="Añade una palabra…"
                 className="flex-1 rounded-lg border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring"
               />
               <button
@@ -404,7 +407,7 @@ export function SettingsView({
               </div>
             ) : (
               <p className="mt-3 text-xs text-muted-foreground/70">
-                No global keywords configured
+                Sin palabras clave generales
               </p>
             )}
           </section>
@@ -415,17 +418,17 @@ export function SettingsView({
           <section>
             <div className="flex items-center gap-2">
               <Users className="h-4 w-4 text-muted-foreground" />
-              <h2 className="text-sm font-semibold">Team</h2>
+              <h2 className="text-sm font-semibold">Equipo</h2>
             </div>
             <p className="mt-1 text-xs text-muted-foreground">
-              Manage workspace members and invitations.
+              Gestiona quién del equipo puede entrar y las invitaciones.
             </p>
             <Link
               href="/dashboard/settings/team"
               className="mt-3 inline-flex items-center gap-1.5 rounded-lg border border-border bg-background px-4 py-2 text-sm font-medium text-foreground hover:bg-muted"
             >
               <Users className="h-4 w-4" />
-              Manage Team
+              Gestionar equipo
               <ChevronRight className="h-3.5 w-3.5 text-muted-foreground" />
             </Link>
           </section>
@@ -442,12 +445,12 @@ export function SettingsView({
               {saving ? (
                 <>
                   <div className="h-4 w-4 animate-spin rounded-full border-2 border-primary-foreground border-t-transparent" />
-                  Saving...
+                  Guardando…
                 </>
               ) : (
                 <>
                   <Save className="h-4 w-4" />
-                  Save Changes
+                  Guardar cambios
                 </>
               )}
             </button>
@@ -455,7 +458,7 @@ export function SettingsView({
             {saved && (
               <span className="flex items-center gap-1 text-sm text-green-600">
                 <Check className="h-4 w-4" />
-                Settings saved
+                Cambios guardados
               </span>
             )}
 

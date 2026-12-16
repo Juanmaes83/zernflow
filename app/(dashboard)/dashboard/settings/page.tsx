@@ -12,6 +12,7 @@ export default async function SettingsPage() {
         hasApiKey: !!workspace.late_api_key_encrypted,
         hasAiKey: !!workspace.ai_api_key,
         globalKeywords: (workspace.global_keywords as string[]) ?? [],
+        botEnabled: workspace.bot_enabled !== false,
       }}
     />
   );
