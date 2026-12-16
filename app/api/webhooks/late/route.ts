@@ -3,11 +3,12 @@ import { after } from "next/server";
 import { createServiceClient } from "@/lib/supabase/server";
 import { executeFlow } from "@/lib/flow-engine/engine";
 import { matchTrigger } from "@/lib/flow-engine/trigger-matcher";
-import { resolveWebhookSecret, verifyWebhookSignature } from "@/lib/zernio-webhook";
+import { resolveWebhookSecret } from "@/lib/zernio-webhook";
 import { upsertContactForSender } from "@/lib/inbox-sync";
 import { processComment } from "@/lib/comment-processor";
 import type { Database } from "@/lib/types/database";
 import { messagePreview } from "@/lib/message-preview";
+import { checkSignature, dedupeKey } from "@/lib/webhook-guard";
 
 // ── Zernio API webhook payload ───────────────────────────────────────────────
 
@@ -82,10 +83,8 @@ export async function POST(request: NextRequest) {
     return await handleWebhook(request);
   } catch (err) {
     console.error("Webhook handler error:", err);
-    return NextResponse.json(
-      { error: err instanceof Error ? err.message : "Internal server error" },
-      { status: 500 }
-    );
+    /* no se devuelve el detalle interno a quien llama */
+    return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }
 
@@ -176,11 +175,13 @@ async function handleWebhook(request: NextRequest) {
   // Verify HMAC-SHA256 signature against the workspace-level secret
   // (falls back to the legacy per-channel secret during transition).
   const secret = await resolveWebhookSecret(supabase, channel);
-  if (secret && !verifyWebhookSignature(secret, body, signature)) {
+  const sig = checkSignature(secret, body, signature);
+  if (sig !== "ok") {
+    if (sig === "missing-secret") console.error("Webhook rejected: workspace has no webhook secret", channel.workspace_id);
     return NextResponse.json({ error: "Invalid signature" }, { status: 401 });
   }
 
-  if (!(await claimWebhookEvent(supabase, eventId))) {
+  if (!(await claimWebhookEvent(supabase, dedupeKey(eventId, "message", msg.id)))) {
     return NextResponse.json({ ok: true, skipped: true, reason: "duplicate_event" });
   }
 
@@ -348,11 +349,11 @@ async function handleCommentWebhook(
   }
 
   const secret = await resolveWebhookSecret(supabase, channel);
-  if (secret && !verifyWebhookSignature(secret, rawBody, signature)) {
+  if (checkSignature(secret, rawBody, signature) !== "ok") {
     return NextResponse.json({ error: "Invalid signature" }, { status: 401 });
   }
 
-  if (!(await claimWebhookEvent(supabase, eventId))) {
+  if (!(await claimWebhookEvent(supabase, dedupeKey(eventId, "comment", payload.comment.id)))) {
     return NextResponse.json({ ok: true, skipped: true, reason: "duplicate_event" });
   }
 
