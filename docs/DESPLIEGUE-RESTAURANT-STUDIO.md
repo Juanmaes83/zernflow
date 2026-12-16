@@ -68,8 +68,18 @@ Hobby solo permite tareas diarias, así que `vercel.json` las ejecuta una vez al
 - Pruebas: `lib/bot-switch.test.ts` y `lib/auth-errors-es.test.ts`. vitest 101/101, tsc y eslint sin errores.
 
 ## Fase 3 · Conectar desde Studio (16/12/2026)
-- `GET /dashboard/conectar?restaurant=<id>&web=<https://origen>&name=<nombre>` (`app/(dashboard)/dashboard/conectar/route.ts` y `lib/restaurant-connect.ts`).
+- `GET /dashboard/conectar` (`app/(dashboard)/dashboard/conectar/route.ts` y `lib/restaurant-connect.ts`).
 - Si no hay sesión, pide entrar y vuelve solo a esa ruta (`safeNext`, también en el middleware).
 - Un espacio por restaurante: usa el suyo si ya existe; si no, enlaza el actual si está libre; si no, crea uno nuevo con el cliente de servicio, porque RLS no permite crear espacios desde el navegador. Deja la cookie del espacio y lleva a Canales con un aviso.
 - `RESTAURANT_WEB_ORIGINS` (opcional, separado por comas): webs permitidas.
 - Pruebas: `lib/restaurant-connect.test.ts`. vitest 109/109, tsc y eslint sin errores.
+
+## Enlace firmado de prueba · 16/12/2026
+
+El botón pide a /api/kitchen la acción atencion-link con la sesión vigente. Solo se firma para el dueño del restaurante. La web debe tener RESTAURANT_CONNECT_ORIGIN con el origen HTTPS exacto y sin barra final. El dueño configura RESTAURANT_CONNECT_SECRET en ambos servidores con el mismo valor aleatorio de al menos 32 caracteres. En Atención debe incluir el origen en RESTAURANT_WEB_ORIGINS. Mantener el comercio apagado en producción.
+
+HMAC-SHA256 cubre la versión del protocolo, el restaurante, el origen, el nombre y la caducidad. La firma permite completar el acceso durante cinco minutos. No es de un solo uso. No compartir la URL completa ni registrarla en informes. Si caduca durante el inicio de sesión, volver a Studio y pulsar de nuevo. Sin configuración se rechaza la conexión.
+
+Pruebas con datos ficticios. En la web ejecutar node tests/atencion-247-link.mjs y node tests/atencion-247-ui.mjs. En el fork ejecutar npx vitest run, npx tsc --noEmit y npx eslint. Se comprobaron los dos módulos juntos en Node, el rechazo por permisos, el reintento y la pestaña sin acceso a la inicial en Chromium. 110 pruebas del fork pasaron, sin errores de tipos ni de lint. Quedan 45 avisos de lint.
+
+Juanma debe revisar el acceso con dos restaurantes de prueba cuando ambos servidores estén configurados. Verificar que cambiar de cuenta no enlaza espacios ajenos y que el enlace caducado no cambia datos. No conectar canales reales. Siguiente paso, revisar las pantallas pendientes en español.
