@@ -1,0 +1,41 @@
+# Atención 24/7 (WhatsApp e Instagram) · despliegue de prueba
+
+Fork de ZernFlow (MIT) para Restaurant Studio. Va en un **proyecto de Vercel aparte** con su **propio Supabase gratuito**, así no gasta funciones de la web principal.
+
+## Fase 1 · comprobado (16/12/2026)
+| Comprobación | Resultado |
+|---|---|
+| Pruebas (vitest) | 91/91 (84 originales + 7 nuevas de seguridad) |
+| Tipos (tsc) | sin errores |
+| Dependencias de producción (`npm audit --omit=dev`) | 0 vulnerabilidades (antes 12, incluida una crítica en `next`) |
+| Migraciones 00001–00017 en Postgres real (PGlite) | aplican en orden; 24 tablas, todas con RLS; ninguna con permisos para `anon` |
+
+### Cambios de seguridad
+- **Firma obligatoria:** antes, si un espacio no tenía secreto, se aceptaban avisos sin firmar (cualquiera podía inyectar mensajes). Ahora se rechazan con 401. Solo en local se puede permitir con `WEBHOOK_ALLOW_UNSIGNED=1`; en Vercel nunca.
+- **Sin respuestas dobles:** si Zernio reenvía un aviso sin id de evento, se usa el id del mensaje o comentario como clave de duplicado (`lib/webhook-guard.ts`).
+- Los errores 500 ya no devuelven el detalle interno.
+- next 16.5.2, ai 6.0.348, zod 4.6.7.
+
+## Qué necesita el dueño (no se crea nada de pago sin su permiso)
+1. **Supabase**: un proyecto gratuito nuevo (no usar `rubik-preview` ni `rubik-funding-os-preview`). Se ejecuta `supabase/migrations/ALL_MIGRATIONS.sql`.
+2. **Vercel**: un proyecto nuevo (Hobby) enlazado a `Juanmaes83/zernflow`.
+3. **Zernio**: cuenta, clave de API y aceptar su acuerdo de tratamiento de datos (DPA).
+4. Un número de **WhatsApp Business** de prueba y una cuenta de **Instagram** profesional de prueba.
+5. Clave de IA (Anthropic u OpenAI, o la del AI Gateway de Vercel).
+
+## Variables de entorno (las pone el dueño en Vercel; nunca en el repositorio)
+| Variable | Para qué |
+|---|---|
+| `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` | conexión pública a Supabase |
+| `SUPABASE_SERVICE_ROLE_KEY` | servidor (avisos y tareas) |
+| `CRON_SECRET` | tareas programadas |
+| `NEXT_PUBLIC_APP_URL` | dirección pública, sin barra final |
+| `AI_GATEWAY_API_KEY` (opcional) | respuestas con IA |
+
+La clave de Zernio no va en variables: se pega en **Ajustes** de cada espacio (un espacio por restaurante).
+
+## Próximas fases
+2. Ruta de «datos reales» en la web (carta publicada, alérgenos, horario, enlaces de pedido y reserva) y asistente que solo responde con esos datos.
+3. Botón «Conectar WhatsApp e Instagram» en Studio y un espacio por restaurante.
+4. Interfaz en español con la marca y botón «Apagar bot».
+5. Piloto en un local.
