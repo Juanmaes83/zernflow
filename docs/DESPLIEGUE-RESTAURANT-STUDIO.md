@@ -39,3 +39,11 @@ La clave de Zernio no va en variables: se pega en **Ajustes** de cada espacio (u
 3. Botón «Conectar WhatsApp e Instagram» en Studio y un espacio por restaurante.
 4. Interfaz en español con la marca y botón «Apagar bot».
 5. Piloto en un local.
+
+## Proyectos creados (16/12/2026)
+- **Supabase** `restaurant-atencion-247` (ref `juajicdysugtkxtizcqb`, París, plan gratuito). Migraciones 00001–00018 aplicadas. El asesor de seguridad solo deja avisos intencionados: `is_workspace_member` la necesita RLS, y `scheduled_jobs` y `webhook_events` son solo del servidor.
+- **Vercel** `restaurant-atencion-247` (Hobby), enlazado a `main`. Ya están puestas `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` (clave publicable) y `NEXT_PUBLIC_APP_URL`.
+- **Faltan, las pone el dueño:** `SUPABASE_SERVICE_ROLE_KEY` (Supabase → Project Settings → API keys → secret) y `CRON_SECRET` (cualquier cadena larga aleatoria).
+
+## Tareas programadas y plan Hobby
+Hobby solo permite tareas diarias, así que `vercel.json` las ejecuta una vez al día. Para el piloto (mensajes programados, secuencias), conviene un cron externo gratuito que llame cada minuto a `/api/cron/jobs` y `/api/cron/sequences` con la cabecera `Authorization: Bearer <CRON_SECRET>`. En Pro se puede volver a `* * * * *`. Las respuestas a mensajes entrantes **no** dependen del cron: salen al momento.
