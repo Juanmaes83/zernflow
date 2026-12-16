@@ -1,12 +1,15 @@
+import { signedRestaurant } from "@/lib/restaurant-signature";
 import { NextResponse, type NextRequest } from "next/server";
 import { cookies } from "next/headers";
 import { createClient, createServiceClient } from "@/lib/supabase/server";
 import { WORKSPACE_COOKIE } from "@/lib/workspace";
-import { decideWorkspace, parseConnectParams, slugFor } from "@/lib/restaurant-connect";
+import { decideWorkspace, slugFor } from "@/lib/restaurant-connect";
 
 /* Restaurant Studio · «Conectar WhatsApp e Instagram» (fase 3): un espacio por restaurante. */
 export async function GET(request: NextRequest) {
   const url = new URL(request.url);
+  const params = signedRestaurant(url.searchParams);
+  if (!params) return NextResponse.redirect(new URL("/dashboard/channels?conectar=invalido", url.origin));
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) {
@@ -15,8 +18,6 @@ export async function GET(request: NextRequest) {
     return NextResponse.redirect(login);
   }
 
-  const params = parseConnectParams(url.searchParams);
-  if (!params) return NextResponse.redirect(new URL("/dashboard/channels?conectar=invalido", url.origin));
 
   const admin = await createServiceClient();
   const { data: rows } = await admin
