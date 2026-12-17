@@ -80,6 +80,7 @@ function getDateRange(range: TimeRange): { start: string; end: string } {
 
 function formatShortDate(dateStr: string): string {
   return new Date(dateStr).toLocaleDateString("es-ES", {
+    timeZone: "UTC",
     month: "short",
     day: "numeric",
   });
@@ -175,7 +176,7 @@ function MessageVolumeChart({
               )}
               {hovered === i && (
                 <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 z-10 whitespace-nowrap rounded-md bg-foreground px-2 py-1 text-xs text-background shadow-lg pointer-events-none">
-                  <p className="font-medium">{d.sent} sent{d.failed > 0 ? `, ${d.failed} failed` : ""}</p>
+                  <p className="font-medium">{d.sent} enviados{d.failed > 0 ? `, ${d.failed} fallidos` : ""}</p>
                   <p className="text-background/70">{formatShortDate(d.date)}</p>
                 </div>
               )}
@@ -220,7 +221,7 @@ export function AnalyticsView({
       setMessageVolume(initialData.messageVolume);
       return;
     }
-    fetchAnalytics();
+    if (timeRange !== "custom") fetchAnalytics();
   }, [timeRange]);
 
   async function fetchAnalytics() {
@@ -229,7 +230,7 @@ export function AnalyticsView({
 
     const range =
       timeRange === "custom" && customStart && customEnd
-        ? { start: new Date(customStart).toISOString(), end: new Date(customEnd).toISOString() }
+        ? { start: new Date(customStart).toISOString(), end: new Date(Date.parse(customEnd) + 86400000).toISOString() }
         : getDateRange(timeRange);
 
     try {
@@ -248,21 +249,21 @@ export function AnalyticsView({
           .eq("workspace_id", workspaceId)
           .eq("event_type", "message_sent")
           .gte("created_at", range.start)
-          .lte("created_at", range.end),
+          .lt("created_at", range.end),
         supabase
           .from("analytics_events")
           .select("*", { count: "exact", head: true })
           .eq("workspace_id", workspaceId)
           .eq("event_type", "message_failed")
           .gte("created_at", range.start)
-          .lte("created_at", range.end),
+          .lt("created_at", range.end),
         supabase
           .from("analytics_events")
           .select("flow_id")
           .eq("workspace_id", workspaceId)
           .eq("event_type", "flow_started")
           .gte("created_at", range.start)
-          .lte("created_at", range.end)
+          .lt("created_at", range.end)
           .not("flow_id", "is", null),
         supabase
           .from("analytics_events")
@@ -270,7 +271,7 @@ export function AnalyticsView({
           .eq("workspace_id", workspaceId)
           .eq("event_type", "flow_completed")
           .gte("created_at", range.start)
-          .lte("created_at", range.end)
+          .lt("created_at", range.end)
           .not("flow_id", "is", null),
         supabase
           .from("flows")
@@ -281,7 +282,7 @@ export function AnalyticsView({
           .select("created_at")
           .eq("workspace_id", workspaceId)
           .gte("created_at", range.start)
-          .lte("created_at", range.end)
+          .lt("created_at", range.end)
           .order("created_at"),
         supabase
           .from("analytics_events")
@@ -289,7 +290,7 @@ export function AnalyticsView({
           .eq("workspace_id", workspaceId)
           .in("event_type", ["message_sent", "message_failed"])
           .gte("created_at", range.start)
-          .lte("created_at", range.end)
+          .lt("created_at", range.end)
           .order("created_at"),
       ]);
 
@@ -318,7 +319,7 @@ export function AnalyticsView({
           const starts = startCounts.get(fid) ?? 0;
           const completions = completionCounts.get(fid) ?? 0;
           const dropOffRate = starts > 0 ? Math.round(((starts - completions) / starts) * 100) : 0;
-          return { id: fid, name: flowNames.get(fid) ?? "Unknown Flow", starts, completions, dropOffRate };
+          return { id: fid, name: flowNames.get(fid) ?? "Flujo desconocido", starts, completions, dropOffRate };
         })
         .sort((a, b) => b.starts - a.starts)
         .slice(0, 10);
@@ -333,7 +334,7 @@ export function AnalyticsView({
       const startDate = new Date(range.start);
       const endDate = new Date(range.end);
       const growthData: DailyCount[] = [];
-      for (let d = new Date(startDate); d <= endDate; d.setDate(d.getDate() + 1)) {
+      for (let d = new Date(startDate); d < endDate; d.setUTCDate(d.getUTCDate() + 1)) {
         const dayStr = d.toISOString().split("T")[0];
         growthData.push({ date: dayStr, count: growthByDay.get(dayStr) ?? 0 });
       }
@@ -351,49 +352,49 @@ export function AnalyticsView({
         }
       });
       const msgData: DailyMessages[] = [];
-      for (let d = new Date(startDate); d <= endDate; d.setDate(d.getDate() + 1)) {
+      for (let d = new Date(startDate); d < endDate; d.setUTCDate(d.getUTCDate() + 1)) {
         const dayStr = d.toISOString().split("T")[0];
         msgData.push({ date: dayStr, sent: sentByDay.get(dayStr) ?? 0, failed: failedByDay.get(dayStr) ?? 0 });
       }
       setMessageVolume(msgData);
     } catch (err) {
-      console.error("Failed to fetch analytics:", err);
+      console.error("No se pudieron cargar las estadísticas.", err);
     } finally {
       setLoading(false);
     }
   }
 
   const timeRangeOptions: { value: TimeRange; label: string }[] = [
-    { value: "7d", label: "Last 7 days" },
-    { value: "30d", label: "Last 30 days" },
-    { value: "90d", label: "Last 90 days" },
-    { value: "custom", label: "Custom" },
+    { value: "7d", label: "Últimos 7 días" },
+    { value: "30d", label: "Últimos 30 días" },
+    { value: "90d", label: "Últimos 90 días" },
+    { value: "custom", label: "Personalizado" },
   ];
 
   const statCards = [
     {
-      label: "Total Flows",
+      label: "Flujos",
       value: stats.totalFlows,
       icon: GitBranch,
       color: "text-blue-600",
       bg: "bg-blue-100",
     },
     {
-      label: "Total Contacts",
+      label: "Contactos",
       value: stats.totalContacts,
       icon: Users,
       color: "text-purple-600",
       bg: "bg-purple-100",
     },
     {
-      label: "Messages Sent",
+      label: "Mensajes enviados",
       value: stats.messagesSent,
       icon: Send,
       color: "text-green-600",
       bg: "bg-green-100",
     },
     {
-      label: "Messages Failed",
+      label: "Mensajes fallidos",
       value: stats.messagesFailed,
       icon: AlertTriangle,
       color: "text-red-600",
@@ -410,8 +411,8 @@ export function AnalyticsView({
   return (
     <div className="flex h-full flex-col">
       {/* Header */}
-      <div className="border-b border-border px-8 py-6">
-        <div className="flex items-center justify-between">
+      <div className="border-b border-border px-4 py-6 sm:px-8">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h1 className="text-2xl font-bold">Estadísticas</h1>
             <p className="mt-1 text-sm text-muted-foreground">
@@ -420,7 +421,7 @@ export function AnalyticsView({
           </div>
 
           {/* Time range selector */}
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             {timeRangeOptions.map((option) => (
               <button
                 key={option.value}
@@ -440,36 +441,39 @@ export function AnalyticsView({
 
         {/* Custom date range */}
         {timeRange === "custom" && (
-          <div className="mt-4 flex items-center gap-3">
-            <div className="flex items-center gap-2">
+          <div className="mt-4 flex flex-wrap items-center gap-3">
+            <div className="flex flex-wrap items-center gap-2">
               <Calendar className="h-4 w-4 text-muted-foreground" />
               <input
                 type="date"
-                value={customStart}
+                aria-label="Desde" value={customStart}
                 onChange={(e) => setCustomStart(e.target.value)}
                 className="rounded-lg border border-input bg-background px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
               />
             </div>
-            <span className="text-sm text-muted-foreground">to</span>
+            <span className="text-sm text-muted-foreground">hasta</span>
             <input
               type="date"
-              value={customEnd}
+              aria-label="Hasta" min={customStart} value={customEnd}
               onChange={(e) => setCustomEnd(e.target.value)}
               className="rounded-lg border border-input bg-background px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
             />
             <button
               onClick={fetchAnalytics}
-              disabled={!customStart || !customEnd}
+              disabled={loading || !customStart || !customEnd || customStart > customEnd}
               className="rounded-lg bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground hover:opacity-90 disabled:opacity-50"
             >
-              Apply
+              Aplicar
             </button>
+            {customStart && customEnd && customStart > customEnd && (
+              <span role="alert">La fecha final debe ser igual o posterior a la inicial.</span>
+            )}
           </div>
         )}
       </div>
 
       {/* Content */}
-      <div className="flex-1 overflow-auto p-8">
+      <div className="flex-1 overflow-auto p-4 sm:p-8">
         {loading ? (
           <div className="flex items-center justify-center py-20">
             <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
@@ -507,10 +511,10 @@ export function AnalyticsView({
             <div className="grid gap-6 lg:grid-cols-2">
               {/* Contact growth */}
               <div className="rounded-xl border border-border bg-card p-6">
-                <div className="flex items-center justify-between mb-4">
-                  <h3 className="text-sm font-semibold">Contact Growth</h3>
+                <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+                  <h3 className="text-sm font-semibold">Evolución de contactos</h3>
                   <span className="text-xs text-muted-foreground">
-                    New contacts per day
+                    Nuevos contactos por día
                   </span>
                 </div>
                 {contactGrowth.length > 0 ? (
@@ -532,23 +536,23 @@ export function AnalyticsView({
                   </>
                 ) : (
                   <p className="text-sm text-muted-foreground py-8 text-center">
-                    No data for this period
+                    No hay datos en este periodo
                   </p>
                 )}
               </div>
 
               {/* Message volume */}
               <div className="rounded-xl border border-border bg-card p-6">
-                <div className="flex items-center justify-between mb-4">
-                  <h3 className="text-sm font-semibold">Message Volume</h3>
+                <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+                  <h3 className="text-sm font-semibold">Volumen de mensajes</h3>
                   <div className="flex items-center gap-3">
                     <span className="flex items-center gap-1 text-[10px] text-muted-foreground">
                       <span className="inline-block h-2 w-2 rounded-full bg-green-500" />
-                      Sent
+                      Enviados
                     </span>
                     <span className="flex items-center gap-1 text-[10px] text-muted-foreground">
                       <span className="inline-block h-2 w-2 rounded-full bg-red-500" />
-                      Failed
+                      Fallidos
                     </span>
                   </div>
                 </div>
@@ -556,7 +560,7 @@ export function AnalyticsView({
                   <MessageVolumeChart data={messageVolume} maxVal={maxMessageVolume} />
                 ) : (
                   <p className="text-sm text-muted-foreground py-8 text-center">
-                    No data for this period
+                    No hay datos en este periodo
                   </p>
                 )}
               </div>
@@ -565,13 +569,13 @@ export function AnalyticsView({
             {/* Flow performance table */}
             <div className="rounded-xl border border-border bg-card">
               <div className="border-b border-border px-6 py-4">
-                <h3 className="text-sm font-semibold">Flow Performance</h3>
+                <h3 className="text-sm font-semibold">Rendimiento de los flujos</h3>
               </div>
               {flowPerformance.length === 0 ? (
                 <div className="flex flex-col items-center justify-center py-12">
                   <GitBranch className="h-8 w-8 text-muted-foreground/40" />
                   <p className="mt-2 text-sm text-muted-foreground">
-                    No flow activity in this period
+                    No hay actividad en este periodo
                   </p>
                 </div>
               ) : (
@@ -579,16 +583,16 @@ export function AnalyticsView({
                   <thead>
                     <tr className="border-b border-border bg-muted/50 text-left">
                       <th className="px-6 py-3 text-xs font-medium uppercase text-muted-foreground">
-                        Flow Name
+                        Nombre del flujo
                       </th>
                       <th className="px-4 py-3 text-xs font-medium uppercase text-muted-foreground text-right">
-                        Starts
+                        Inicios
                       </th>
                       <th className="px-4 py-3 text-xs font-medium uppercase text-muted-foreground text-right">
-                        Completions
+                        Finalizaciones
                       </th>
                       <th className="px-6 py-3 text-xs font-medium uppercase text-muted-foreground text-right">
-                        Drop-off Rate
+                        Tasa de abandono
                       </th>
                     </tr>
                   </thead>

@@ -25,6 +25,7 @@ const fieldOptions = [
   { value: "tag", label: "Etiqueta" },
   { value: "custom_field", label: "Campo personalizado" },
   { value: "platform", label: "Plataforma" },
+  { value: "variable:message", label: "Mensaje recibido" },
   { value: "variable", label: "Variable" },
   { value: "is_subscribed", label: "Suscripción activa" },
   { value: "last_interaction", label: "Última interacción" },

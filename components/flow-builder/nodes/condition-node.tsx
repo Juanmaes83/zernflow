@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils";
 
 export interface ConditionNodeProps {
   label?: string;
+  booleanHandles?: boolean;
   conditions?: Array<{
     field: string;
     operator: string;
@@ -17,8 +18,8 @@ export interface ConditionNodeProps {
 const operatorLabels: Record<string, string> = {
   equals: "=",
   not_equals: "!=",
-  contains: "contains",
-  exists: "exists",
+  contains: "contiene",
+  exists: "existe",
   gt: ">",
   lt: "<",
 };
@@ -53,15 +54,15 @@ export function ConditionNode({ data, selected }: NodeProps) {
               <p key={i} className="text-xs text-muted-foreground">
                 {i > 0 && (
                   <span className="font-medium uppercase text-amber-600">
-                    {logic}{" "}
+                    {logic === "and" ? "Y" : "O"}{" "}
                   </span>
                 )}
-                {c.field} {operatorLabels[c.operator] || c.operator} {c.value}
+                {c.field === "variable:message" ? "Mensaje recibido" : c.field} {operatorLabels[c.operator] || c.operator} {c.value}
               </p>
             ))}
             {conditions.length > 2 && (
               <p className="text-xs text-muted-foreground">
-                +{conditions.length - 2} more
+                +{conditions.length - 2} más
               </p>
             )}
           </div>
@@ -78,14 +79,14 @@ export function ConditionNode({ data, selected }: NodeProps) {
       <Handle
         type="source"
         position={Position.Bottom}
-        id="yes"
+        id={nodeData.booleanHandles ? "true" : "yes"}
         style={{ left: "30%" }}
         className="!h-3 !w-3 !border-2 !border-emerald-500 !bg-white"
       />
       <Handle
         type="source"
         position={Position.Bottom}
-        id="no"
+        id={nodeData.booleanHandles ? "false" : "no"}
         style={{ left: "70%" }}
         className="!h-3 !w-3 !border-2 !border-red-500 !bg-white"
       />

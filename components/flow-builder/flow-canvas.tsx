@@ -44,6 +44,9 @@ const nodeTypes: NodeTypes = {
   condition: ConditionNode,
   delay: DelayNode,
   action: ActionNode,
+  smartDelay: ActionNode,
+  setCustomField: ActionNode,
+  addTag: ActionNode,
   aiResponse: AiResponseNode,
 };
 

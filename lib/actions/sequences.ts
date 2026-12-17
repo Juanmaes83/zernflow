@@ -8,7 +8,7 @@ export async function createSequence(name: string) {
   const { workspace, supabase } = await getWorkspace();
 
   const trimmed = name.trim();
-  if (!trimmed) return { error: "Name is required" };
+  if (!trimmed) return { error: "Escribe un nombre." };
 
   const { data, error } = await supabase
     .from("sequences")
@@ -36,12 +36,20 @@ export async function updateSequence(
   // Verify ownership
   const { data: existing } = await supabase
     .from("sequences")
-    .select("id")
+    .select("id, steps, status")
     .eq("id", sequenceId)
     .eq("workspace_id", workspace.id)
     .single();
 
-  if (!existing) return { error: "Sequence not found" };
+  if (!existing) return { error: "No se encontró la secuencia." };
+
+  if ((updates.status ?? existing.status) === "active") {
+    const steps = updates.steps ?? existing.steps;
+    if (!Array.isArray(steps) || !steps.some((step) =>
+      step && typeof step === "object" && "type" in step && step.type === "message" &&
+      "content" in step && typeof step.content === "string" && step.content.trim()
+    )) return { error: "Añade al menos un mensaje con texto antes de activar la secuencia." };
+  }
 
   const { data, error } = await supabase
     .from("sequences")
@@ -51,6 +59,7 @@ export async function updateSequence(
       updated_at: new Date().toISOString(),
     })
     .eq("id", sequenceId)
+    .eq("workspace_id", workspace.id)
     .select()
     .single();
 
@@ -91,11 +100,11 @@ export async function enrollContact(
     .eq("workspace_id", workspace.id)
     .single();
 
-  if (!sequence) return { error: "Sequence not found" };
-  if (sequence.status !== "active") return { error: "Sequence is not active" };
+  if (!sequence) return { error: "No se encontró la secuencia." };
+  if (sequence.status !== "active") return { error: "La secuencia no está activa." };
 
   const steps = (sequence.steps as unknown as SequenceStep[]) || [];
-  if (steps.length === 0) return { error: "Sequence has no steps" };
+  if (steps.length === 0) return { error: "La secuencia no tiene pasos." };
 
   // Calculate next_step_at based on first step
   let nextStepAt: string;
@@ -122,7 +131,7 @@ export async function enrollContact(
 
   if (error) {
     if (error.code === "23505") {
-      return { error: "Contact is already enrolled in this sequence" };
+      return { error: "El contacto ya está inscrito en esta secuencia." };
     }
     return { error: error.message };
   }
@@ -141,11 +150,11 @@ export async function cancelEnrollment(enrollmentId: string) {
     .eq("id", enrollmentId)
     .single();
 
-  if (!enrollment) return { error: "Enrollment not found" };
+  if (!enrollment) return { error: "No se encontró la inscripción." };
 
   const seq = enrollment.sequences as unknown as { workspace_id: string };
   if (seq.workspace_id !== workspace.id) {
-    return { error: "Enrollment not found" };
+    return { error: "No se encontró la inscripción." };
   }
 
   const { error } = await supabase

@@ -161,6 +161,10 @@ export function NodeConfigSidebar({ node, nodes, edges, onChange, onClose, onDel
         return <DelayPanel data={data} onChange={handleChange} />;
       case "aiResponse":
         return <AiResponsePanel data={data} onChange={handleChange} />;
+      case "smartDelay":
+      case "setCustomField":
+      case "addTag":
+        return <ActionPanel data={{ ...data, actionType: nodeType }} onChange={handleChange} />;
       case "action":
         return <ActionPanel data={data} onChange={handleChange} />;
       default:
