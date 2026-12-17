@@ -42,12 +42,16 @@ No ejecutar de nuevo. RLS activa en las tres tablas. Sin acceso directo de anon 
 - Atención abrió Flujos, Clientes y Ajustes con una sesión real de prueba. Clientes siguió accesible tras recargar. El espacio carecía de restaurante vinculado y de contactos.
 - npx vitest run pasó 139 pruebas. TypeScript pasó y ESLint registró 45 avisos, cero errores. lib/studio-recovery.test.ts ejecuta GET de cron con reloj, transporte y base de datos simulados. Sin autorización devuelve 401. Antes de 60 segundos no reenvía. A los 61 repite con el mismo identificador y limpia tras confirmación. Una ejecución adicional no reenvía.
 
-## Sesiones y pruebas combinadas
+## Integración de firma y cola · 17/12/2026
 
-El propietario inició sesión en las dos vistas previas. En Studio se comprobó el selector autenticado y se abrió MAREA sin editar. Atención mantuvo Clientes abierto. Se perdió el control del navegador al intentar revisar Proyecto en MAREA. No se verificó la vinculación entre sesiones.
+La rama de #8 incorpora #7 y la de #256 incorpora #252. Revisar las dos ramas integradas. No fusionar por separado las versiones anteriores. El destino fijo se sustituyó por ATTENTION_APP_ORIGIN en el servidor de Studio. Debe ser el origen HTTPS exacto de la vista previa de Atención sin barra final. No usar la dirección de producción. Sin destino válido se rechaza la petición. RESTAURANT_CONNECT_ORIGIN en Studio debe coincidir con ATTENTION_STUDIO_ORIGIN y estar en RESTAURANT_WEB_ORIGINS de Atención. El dueño configura RESTAURANT_CONNECT_SECRET en ambos servidores, distinto del secreto de sincronización. No guardar claves ni enlaces firmados en evidencias.
 
-En copia local se superpusieron los cambios de firma a las rutas de sincronización. Pasaron 140 pruebas en Atención, firma de dueño y receptor con PGlite en Studio. La prueba de interfaz se repitió sobre la web completa tras detectar que el primer montaje parcial carecía de index.html. Se revisaron las capturas y el vídeo de bloqueo, denegación y reintento con destino simulado. No confundir el componente aislado con la integración final.
+En modo de ensayo se valida el par configurado y la membresía de dueño. La escritura exige que el espacio siga libre o asociado al mismo restaurante. Un enlace alterado, caducado o de otro ámbito no debe modificarlo.
 
-## Pendiente antes de fusionar
+Pasaron 141 pruebas Vitest, TypeScript y ESLint con 45 avisos previos. En Studio pasaron tests/atencion-247-link.mjs, tests/atencion-247-ui.mjs y tests/attention-sync.mjs. YAML validado. La prueba visual se repitió con el sitio completo porque la primera copia no incluía estilos. Se revisaron las capturas y vídeos. El recorrido local pasó de kitchen a conectar, después al alta, respuesta perdida, reintento sin duplicado y retirada. Las sesiones, transporte y entrada de mensajes fueron simulados. El receptor de Studio usó PGlite.
 
-Verificar las PR de conexión firmada #7 en Atención y #252 en Studio junto con #8 y #256. No enlazar mediante una URL sin firma. Usar solo los orígenes de prueba y configuración del dueño. Verificar el recorrido con dos sesiones de prueba y un contacto ficticio. Comprobar la recepción del webhook firmado y la recuperación programada sin apuntar a producción. La prueba local de la ruta no demuestra una ejecución de Vercel. Revisar la demora diaria, la ventana entre el acuse y la inserción y las retiradas pendientes al borrar un contacto.
+## Aceptación pendiente
+
+Juanma debe revisar el destino de prueba y la cuenta de propietario. Abrir Proyecto en Studio con el restaurante ficticio configurado. Conectar, comprobar el espacio de Atención y enviar mensajes de ensayo por el webhook verificado. Confirmar una ficha y una queja. Reintentar, retirar y verificar que no reaparece la ficha. Repetir con otro restaurante y comprobar el rechazo. Verificar la recuperación programada sin activar producción. Las sesiones anteriores eran de las ramas previas. Ninguna prueba local acredita esta aceptación remota.
+
+P1 y P2 siguen en la PR #255 de Studio. Quedan proveedores conectados, ciclo programado, márgenes y verificación de Stripe en pruebas. P3 requiere esta aceptación, canales de empresa y piloto autorizado. No conectar canales reales durante este ensayo.
