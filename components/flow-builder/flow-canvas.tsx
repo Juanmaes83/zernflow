@@ -44,6 +44,9 @@ const nodeTypes: NodeTypes = {
   condition: ConditionNode,
   delay: DelayNode,
   action: ActionNode,
+  smartDelay: ActionNode,
+  setCustomField: ActionNode,
+  addTag: ActionNode,
   aiResponse: AiResponseNode,
 };
 
@@ -221,7 +224,7 @@ function FlowCanvasInner({ flow }: FlowCanvasProps) {
 
         if (error) {
           console.error("Failed to save flow:", error);
-          setSaveError("Failed to save");
+          setSaveError("No se pudo guardar");
           setTimeout(() => setSaveError(null), 3000);
           return;
         }
@@ -245,7 +248,7 @@ function FlowCanvasInner({ flow }: FlowCanvasProps) {
       });
       if (!res.ok) {
         console.error("Failed to delete flow");
-        setSaveError("Failed to delete");
+        setSaveError("No se pudo eliminar");
         setTimeout(() => setSaveError(null), 3000);
         setDeleting(false);
         return;
@@ -253,7 +256,7 @@ function FlowCanvasInner({ flow }: FlowCanvasProps) {
       router.push("/dashboard/flows");
     } catch (err) {
       console.error("Failed to delete flow:", err);
-      setSaveError("Failed to delete");
+      setSaveError("No se pudo eliminar");
       setTimeout(() => setSaveError(null), 3000);
       setDeleting(false);
     }
@@ -269,7 +272,7 @@ function FlowCanvasInner({ flow }: FlowCanvasProps) {
       });
       if (!res.ok) {
         console.error("Failed to publish flow");
-        setSaveError("Failed to publish");
+        setSaveError("No se pudo publicar");
         setTimeout(() => setSaveError(null), 3000);
         return;
       }
@@ -284,14 +287,14 @@ function FlowCanvasInner({ flow }: FlowCanvasProps) {
   return (
     <div className="flex h-full flex-col">
       {/* Toolbar */}
-      <div className="flex items-center justify-between border-b border-border bg-card px-4 py-2">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-card px-4 py-2">
         <div className="flex items-center gap-3">
           <button
             onClick={() => router.push("/dashboard/flows")}
             className="flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-sm text-muted-foreground hover:bg-accent hover:text-accent-foreground transition-colors"
           >
             <ArrowLeft className="h-4 w-4" />
-            Back
+            Volver
           </button>
           <div className="h-5 w-px bg-border" />
           <input
@@ -300,7 +303,7 @@ function FlowCanvasInner({ flow }: FlowCanvasProps) {
             onChange={(e) => setFlowName(e.target.value)}
             className="w-auto max-w-[200px] border-none bg-transparent text-sm font-semibold outline-none focus:ring-0"
             style={{ width: `${Math.max(flowName.length, 8)}ch` }}
-            placeholder="Flow name"
+            placeholder="Nombre del flujo"
           />
           <span
             className={cn(
@@ -312,10 +315,10 @@ function FlowCanvasInner({ flow }: FlowCanvasProps) {
                   : "bg-muted text-muted-foreground"
             )}
           >
-            {flow.status}
+            {flow.status === "published" ? "Publicado" : flow.status === "archived" ? "Archivado" : "Borrador"}
           </span>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {saveError && (
             <span className="text-xs font-medium text-destructive">
               {saveError}
@@ -323,7 +326,7 @@ function FlowCanvasInner({ flow }: FlowCanvasProps) {
           )}
           {!saveError && lastSaved && (
             <span className="text-xs text-muted-foreground">
-              Saved {lastSaved.toLocaleTimeString("es-ES")}
+              Guardado a las {lastSaved.toLocaleTimeString("es-ES")}
             </span>
           )}
           <button
@@ -342,7 +345,7 @@ function FlowCanvasInner({ flow }: FlowCanvasProps) {
             )}
           >
             <Play className="h-3.5 w-3.5" />
-            Test
+            Probar
           </button>
           <button
             onClick={() => {
@@ -360,7 +363,7 @@ function FlowCanvasInner({ flow }: FlowCanvasProps) {
             )}
           >
             <History className="h-3.5 w-3.5" />
-            History
+            Historial
           </button>
           <button
             onClick={() => {
@@ -384,7 +387,7 @@ function FlowCanvasInner({ flow }: FlowCanvasProps) {
             className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-background px-3 py-1.5 text-sm font-medium hover:bg-accent transition-colors"
           >
             <Download className="h-3.5 w-3.5" />
-            Export
+            Exportar
           </button>
           <button
             onClick={handleSave}
@@ -396,7 +399,7 @@ function FlowCanvasInner({ flow }: FlowCanvasProps) {
             ) : (
               <Save className="h-3.5 w-3.5" />
             )}
-            Save
+            Guardar
           </button>
           <button
             onClick={handlePublish}
@@ -408,13 +411,13 @@ function FlowCanvasInner({ flow }: FlowCanvasProps) {
             ) : (
               <Rocket className="h-3.5 w-3.5" />
             )}
-            Publish
+            Publicar
           </button>
           <button
             onClick={() => setConfirmDelete(true)}
             disabled={deleting}
             className="rounded-lg p-2 text-muted-foreground hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-900/20 dark:hover:text-red-400"
-            title="Delete flow"
+            title="Eliminar flujo"
           >
             {deleting ? (
               <Loader2 className="h-4 w-4 animate-spin" />
@@ -424,9 +427,9 @@ function FlowCanvasInner({ flow }: FlowCanvasProps) {
           </button>
           <ConfirmDialog
             open={confirmDelete}
-            title="Delete flow"
-            message={`"${flowName}" and its triggers, versions, and run history will be permanently deleted. This cannot be undone.`}
-            confirmLabel="Delete"
+            title="Eliminar flujo"
+            message={`Se eliminarán «${flowName}», sus activadores, versiones e historial de ejecución. Esta acción es irreversible.`}
+            confirmLabel="Eliminar"
             destructive
             onConfirm={() => {
               setConfirmDelete(false);

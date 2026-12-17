@@ -6,15 +6,15 @@ import type { SequenceStatus, Json } from "@/lib/types/database";
 
 const statusConfig: Record<SequenceStatus, { label: string; classes: string }> = {
   draft: {
-    label: "Draft",
+    label: "Borrador",
     classes: "bg-muted text-muted-foreground",
   },
   active: {
-    label: "Active",
+    label: "Activa",
     classes: "bg-emerald-100 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-400",
   },
   paused: {
-    label: "Paused",
+    label: "Pausada",
     classes: "bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-400",
   },
 };
@@ -59,8 +59,8 @@ export default async function SequencesPage() {
 
   return (
     <div className="flex h-full flex-col">
-      <div className="border-b border-border px-8 py-6">
-        <div className="flex items-center justify-between">
+      <div className="border-b border-border px-4 py-6 sm:px-8">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h1 className="text-2xl font-bold">Secuencias</h1>
             <p className="mt-1 text-sm text-muted-foreground">
@@ -71,13 +71,13 @@ export default async function SequencesPage() {
         </div>
       </div>
 
-      <div className="flex-1 overflow-auto px-8 py-6">
+      <div className="flex-1 overflow-auto px-4 py-6 sm:px-8">
       {!sequences || sequences.length === 0 ? (
         <div className="mt-12 rounded-xl border border-dashed border-border p-12 text-center">
           <ListOrdered className="mx-auto h-10 w-10 text-muted-foreground" />
-          <h2 className="mt-4 text-lg font-semibold">No sequences yet</h2>
+          <h2 className="mt-4 text-lg font-semibold">Aún no hay secuencias</h2>
           <p className="mt-2 text-sm text-muted-foreground">
-            Create your first sequence to start nurturing contacts automatically.
+            Crea una secuencia para enviar mensajes programados a tus contactos.
           </p>
           <div className="mt-4">
             <CreateSequenceButton />
@@ -116,10 +116,10 @@ export default async function SequencesPage() {
                       </span>
                     </div>
                     <p className="text-xs text-muted-foreground">
-                      {stepCount} {stepCount === 1 ? "step" : "steps"}
+                      {stepCount} {stepCount === 1 ? "paso" : "pasos"}
                       {enrolled > 0 && (
                         <span className="ml-2">
-                          {enrolled} enrolled
+                          {enrolled} {enrolled === 1 ? "inscripción" : "inscripciones"}
                         </span>
                       )}
                     </p>
@@ -131,7 +131,7 @@ export default async function SequencesPage() {
                   </p>
                 )}
                 <p className="mt-4 text-xs text-muted-foreground">
-                  Updated {formatDate(sequence.updated_at)}
+                  Actualizada el {formatDate(sequence.updated_at)}
                 </p>
               </Link>
             );

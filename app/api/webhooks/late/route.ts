@@ -1,3 +1,4 @@
+import { enqueueStudio } from "@/lib/studio-outbox";
 import { NextRequest, NextResponse } from "next/server";
 import { after } from "next/server";
 import { createServiceClient } from "@/lib/supabase/server";
@@ -191,7 +192,7 @@ async function handleWebhook(request: NextRequest) {
   // nodes) must never run before the 200 goes out.
   after(async () => {
     try {
-      await processMessageEvent(supabase, payload, channel);
+      await processMessageEvent(supabase, payload, channel, !!secret);
     } catch (err) {
       console.error("Webhook message processing error:", err);
     }
@@ -204,6 +205,7 @@ async function processMessageEvent(
   supabase: Awaited<ReturnType<typeof createServiceClient>>,
   payload: WebhookPayload,
   channel: Database["public"]["Tables"]["channels"]["Row"],
+  verified: boolean,
 ) {
   const { message: msg, conversation: conv, account, metadata } = payload;
 
@@ -266,7 +268,10 @@ async function processMessageEvent(
       .then(() => {});
   }
 
-  // Messages are stored by Zernio (source of truth) — no local insert needed.
+  if (verified) {
+    try { await enqueueStudio(supabase, channel.workspace_id, channel.id, contactId, msg); }
+    catch { console.error("Fallo al procesar la cola de Studio"); }
+  }
 
   // ── Flow engine ───────────────────────────────────────────────────────────
 

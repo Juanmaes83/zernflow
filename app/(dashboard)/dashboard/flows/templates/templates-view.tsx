@@ -46,13 +46,13 @@ interface FlowTemplate {
 
 // --- Built-in templates ---
 
-const templates: FlowTemplate[] = [
+export const templates: FlowTemplate[] = [
   {
     id: "welcome-flow",
-    name: "Welcome Flow",
+    name: "Bienvenida",
     description:
-      "Greet new users with a welcome message, wait a minute, then send a follow-up to keep them engaged.",
-    category: "Onboarding",
+      "Saluda al cliente y ofrece ayuda un minuto después.",
+    category: "Primer contacto",
     icon: MessageSquare,
     iconColor: "text-blue-600",
     iconBg: "bg-blue-100",
@@ -62,7 +62,7 @@ const templates: FlowTemplate[] = [
         type: "trigger",
         position: { x: 250, y: 0 },
         data: {
-          label: "Welcome Trigger",
+          label: "Activador de bienvenida",
           triggerType: "welcome",
           config: {},
         },
@@ -72,8 +72,8 @@ const templates: FlowTemplate[] = [
         type: "sendMessage",
         position: { x: 250, y: 150 },
         data: {
-          label: "Greeting",
-          text: "Hey there! Welcome! We're glad to have you here. How can we help you today?",
+          label: "Saludo",
+          messages: [{ text: "¡Te damos la bienvenida! ¿En qué podemos ayudarte?" }],
         },
       },
       {
@@ -81,7 +81,7 @@ const templates: FlowTemplate[] = [
         type: "delay",
         position: { x: 250, y: 300 },
         data: {
-          label: "Wait 1 minute",
+          label: "Esperar un minuto",
           duration: 60,
           unit: "seconds",
         },
@@ -91,8 +91,8 @@ const templates: FlowTemplate[] = [
         type: "sendMessage",
         position: { x: 250, y: 450 },
         data: {
-          label: "Follow-up",
-          text: "By the way, feel free to ask me anything. I'm here to help!",
+          label: "Seguimiento",
+          messages: [{ text: "Si tienes dudas sobre nuestra carta o las reservas, escríbenos." }],
         },
       },
     ],
@@ -104,10 +104,10 @@ const templates: FlowTemplate[] = [
   },
   {
     id: "faq-bot",
-    name: "FAQ Bot",
+    name: "Preguntas frecuentes",
     description:
-      'Respond to "help" or "faq" keywords by checking the message and routing to different answer branches.',
-    category: "Support",
+      'Responde a las palabras «ayuda» y «faq» con dos recorridos diferentes.',
+    category: "Atención",
     icon: HelpCircle,
     iconColor: "text-amber-600",
     iconBg: "bg-amber-100",
@@ -117,9 +117,9 @@ const templates: FlowTemplate[] = [
         type: "trigger",
         position: { x: 250, y: 0 },
         data: {
-          label: "FAQ Trigger",
+          label: "Activador de preguntas",
           triggerType: "keyword",
-          config: { keywords: ["help", "faq"] },
+          keywords: ["ayuda", "faq"].map(value => ({ value, matchType: "exact" })),
         },
       },
       {
@@ -127,13 +127,15 @@ const templates: FlowTemplate[] = [
         type: "condition",
         position: { x: 250, y: 150 },
         data: {
-          label: "Check keyword",
+          label: "Comprobar palabra clave",
+          booleanHandles: true,
+          logic: "and",
           conditions: [
             {
               id: "c1",
-              field: "trigger_keyword",
+              field: "variable:message",
               operator: "equals",
-              value: "help",
+              value: "ayuda",
             },
           ],
         },
@@ -143,8 +145,8 @@ const templates: FlowTemplate[] = [
         type: "sendMessage",
         position: { x: 50, y: 350 },
         data: {
-          label: "Help response",
-          text: "Here are some things I can help you with:\n- Pricing info\n- Account setup\n- Technical support\n\nJust type your question and I'll do my best!",
+          label: "Respuesta de ayuda",
+          messages: [{ text: "Podemos ayudarte con la carta, los horarios y las reservas. ¿Qué necesitas?" }],
         },
       },
       {
@@ -152,8 +154,8 @@ const templates: FlowTemplate[] = [
         type: "sendMessage",
         position: { x: 450, y: 350 },
         data: {
-          label: "FAQ response",
-          text: "Here are our most frequently asked questions:\n\n1. How do I get started?\n2. What plans are available?\n3. How do I contact support?\n\nReply with a number for more details!",
+          label: "Preguntas habituales",
+          messages: [{ text: "Estas son las preguntas más frecuentes.\n\n1. ¿Cómo puedo reservar?\n2. ¿Dónde puedo ver la carta?\n3. ¿Cómo consulto los alérgenos?\n\nEscribe tu consulta para que podamos ayudarte." }],
         },
       },
     ],
@@ -175,9 +177,9 @@ const templates: FlowTemplate[] = [
   },
   {
     id: "lead-capture",
-    name: "Lead Capture",
+    name: "Captación de contactos",
     description:
-      "Collect lead information step by step: ask for name, wait for response, save it, then ask for email and tag the contact.",
+      "Pide nombre y correo y añade la etiqueta «lead». Requiere los campos personalizados name y email.",
     category: "Marketing",
     icon: UserPlus,
     iconColor: "text-green-600",
@@ -188,9 +190,9 @@ const templates: FlowTemplate[] = [
         type: "trigger",
         position: { x: 250, y: 0 },
         data: {
-          label: "Lead Trigger",
+          label: "Activador de captación",
           triggerType: "keyword",
-          config: { keywords: ["interested", "info", "pricing"] },
+          keywords: ["interés", "info", "precio"].map(value => ({ value, matchType: "contains" })),
         },
       },
       {
@@ -198,8 +200,8 @@ const templates: FlowTemplate[] = [
         type: "sendMessage",
         position: { x: 250, y: 120 },
         data: {
-          label: "Ask name",
-          text: "Great, I'd love to help! What's your name?",
+          label: "Pedir nombre",
+          messages: [{ text: "¿Cómo te llamas?" }],
         },
       },
       {
@@ -207,9 +209,10 @@ const templates: FlowTemplate[] = [
         type: "smartDelay",
         position: { x: 250, y: 240 },
         data: {
-          label: "Wait for name",
-          waitForInput: true,
-          timeout: 300,
+          actionType: "smartDelay",
+          label: "Esperar nombre",
+          timeoutUnit: "minutes",
+          timeout: 5,
         },
       },
       {
@@ -217,9 +220,10 @@ const templates: FlowTemplate[] = [
         type: "setCustomField",
         position: { x: 250, y: 360 },
         data: {
-          label: "Save name",
+          actionType: "setCustomField",
+          label: "Guardar nombre",
           fieldSlug: "name",
-          value: "{{last_message}}",
+          value: "{{message}}",
         },
       },
       {
@@ -227,8 +231,8 @@ const templates: FlowTemplate[] = [
         type: "sendMessage",
         position: { x: 250, y: 480 },
         data: {
-          label: "Ask email",
-          text: "Thanks, {{name}}! What's your email address so we can send you more details?",
+          label: "Pedir correo",
+          messages: [{ text: "¡Gracias! ¿A qué correo podemos enviarte más información?" }],
         },
       },
       {
@@ -236,9 +240,10 @@ const templates: FlowTemplate[] = [
         type: "smartDelay",
         position: { x: 250, y: 600 },
         data: {
-          label: "Wait for email",
-          waitForInput: true,
-          timeout: 300,
+          actionType: "smartDelay",
+          label: "Esperar correo",
+          timeoutUnit: "minutes",
+          timeout: 5,
         },
       },
       {
@@ -246,9 +251,10 @@ const templates: FlowTemplate[] = [
         type: "setCustomField",
         position: { x: 250, y: 720 },
         data: {
-          label: "Save email",
+          actionType: "setCustomField",
+          label: "Guardar correo",
           fieldSlug: "email",
-          value: "{{last_message}}",
+          value: "{{message}}",
         },
       },
       {
@@ -256,7 +262,9 @@ const templates: FlowTemplate[] = [
         type: "addTag",
         position: { x: 250, y: 840 },
         data: {
-          label: 'Add "lead" tag',
+          actionType: "addTag",
+          label: 'Añadir etiqueta «lead»',
+          action: "add",
           tagName: "lead",
         },
       },
@@ -298,13 +306,13 @@ export function TemplatesView({ workspaceId }: { workspaceId: string }) {
       });
 
       if (!res.ok) {
-        throw new Error("Failed to create flow");
+        throw new Error("No se pudo crear el flujo.");
       }
 
       const flow = await res.json();
       router.push(`/dashboard/flows/${flow.id}`);
     } catch (err) {
-      console.error("Failed to create flow from template:", err);
+      console.error("No se pudo crear el flujo desde la plantilla.", err);
       pendingRef.current = false;
       setCreating(null);
     }
@@ -313,8 +321,8 @@ export function TemplatesView({ workspaceId }: { workspaceId: string }) {
   return (
     <div className="flex h-full flex-col">
       {/* Header */}
-      <div className="border-b border-border px-8 py-6">
-        <div className="flex items-center justify-between">
+      <div className="border-b border-border px-4 py-6 sm:px-8">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <div className="flex items-center gap-3 mb-1">
               <Link
@@ -322,27 +330,27 @@ export function TemplatesView({ workspaceId }: { workspaceId: string }) {
                 className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground transition-colors"
               >
                 <ArrowLeft className="h-4 w-4" />
-                Flows
+                Flujos
               </Link>
             </div>
-            <h1 className="text-2xl font-bold">Flow Templates</h1>
+            <h1 className="text-2xl font-bold">Plantillas de flujos</h1>
             <p className="mt-1 text-sm text-muted-foreground">
-              Start with a pre-built flow and customize it to your needs
+              Elige una plantilla y adáptala a tu restaurante.
             </p>
           </div>
           <button
             disabled
             className="inline-flex items-center gap-2 rounded-lg border border-dashed border-border px-4 py-2 text-sm font-medium text-muted-foreground cursor-not-allowed opacity-60"
-            title="Coming soon"
+            title="Próximamente"
           >
             <BookmarkPlus className="h-4 w-4" />
-            Save Current Flow as Template
+            Guardar el flujo actual como plantilla
           </button>
         </div>
       </div>
 
       {/* Template gallery */}
-      <div className="flex-1 overflow-auto p-8">
+      <div className="flex-1 overflow-auto p-4 sm:p-8">
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {templates.map((template) => {
             const isCreating = creating === template.id;
@@ -381,7 +389,7 @@ export function TemplatesView({ workspaceId }: { workspaceId: string }) {
                 <div className="mt-4 flex items-center gap-1.5 text-xs text-muted-foreground">
                   <GitBranch className="h-3 w-3" />
                   <span>
-                    {nodeCount} {nodeCount === 1 ? "node" : "nodes"}
+                    {nodeCount} {nodeCount === 1 ? "bloque" : "bloques"}
                   </span>
                 </div>
 
@@ -394,12 +402,12 @@ export function TemplatesView({ workspaceId }: { workspaceId: string }) {
                   {isCreating ? (
                     <span className="inline-flex items-center gap-2">
                       <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                      Creating...
+                      Creando…
                     </span>
                   ) : (
                     <span className="inline-flex items-center gap-2">
                       <Sparkles className="h-3.5 w-3.5" />
-                      Use Template
+                      Usar plantilla
                     </span>
                   )}
                 </button>

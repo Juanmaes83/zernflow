@@ -112,7 +112,7 @@ export function GrowthView({
   }
 
   async function handleDelete(triggerId: string) {
-    if (!confirm("Delete this comment rule? This cannot be undone.")) return;
+    if (!confirm("¿Eliminar esta regla de comentarios? Esta acción es irreversible.")) return;
     setDeletingId(triggerId);
     const supabase = createClient();
 
@@ -186,7 +186,7 @@ export function GrowthView({
         });
       }
     } catch (err) {
-      console.error("Failed to create comment rule:", err);
+      console.error("No se pudo crear la regla.", err);
     } finally {
       setCreating(false);
     }
@@ -264,7 +264,7 @@ export function GrowthView({
         });
       }
     } catch (err) {
-      console.error("Failed to update comment rule:", err);
+      console.error("No se pudo actualizar la regla.", err);
     } finally {
       setSaving(false);
     }
@@ -286,8 +286,8 @@ export function GrowthView({
   return (
     <div className="flex h-full flex-col">
       {/* Header */}
-      <div className="border-b border-border px-8 py-6">
-        <div className="flex items-center justify-between">
+      <div className="border-b border-border px-4 py-6 sm:px-8">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h1 className="text-2xl font-bold text-foreground">
               Captación
@@ -302,46 +302,46 @@ export function GrowthView({
             className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:opacity-90 disabled:opacity-50"
           >
             <Plus className="h-4 w-4" />
-            New Comment Rule
+            Nueva regla
           </button>
         </div>
       </div>
 
-      <div className="flex-1 overflow-auto p-8">
+      <div className="flex-1 overflow-auto p-4 sm:p-8">
         {/* Stats cards */}
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <StatCard
-            label="Comments Processed"
+            label="Comentarios procesados"
             value={stats.totalComments}
             icon={<Eye className="h-4 w-4" />}
-            sublabel="Last 30 days"
+            sublabel="Últimos 30 días"
           />
           <StatCard
-            label="Keywords Matched"
+            label="Coincidencias"
             value={stats.matchedComments}
             icon={<MessageCircle className="h-4 w-4" />}
-            sublabel="Last 30 days"
+            sublabel="Últimos 30 días"
           />
           <StatCard
-            label="DMs Sent"
+            label="Mensajes privados enviados"
             value={stats.dmsSent}
             icon={<Send className="h-4 w-4" />}
-            sublabel="Last 30 days"
+            sublabel="Últimos 30 días"
           />
           <StatCard
-            label="Conversion Rate"
+            label="Tasa de conversión"
             value={`${conversionRate}%`}
             icon={<TrendingUp className="h-4 w-4" />}
-            sublabel="Comments to DMs"
+            sublabel="Comentarios con mensaje privado"
           />
         </div>
 
         {/* Create / Edit form */}
         {(showCreate || editingId) && (
           <div ref={createFormRef} className="mt-6 rounded-xl border border-border bg-card p-6">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-3">
               <h2 className="text-sm font-semibold text-foreground">
-                {editingId ? "Edit Comment-to-DM Rule" : "Create Comment-to-DM Rule"}
+                {editingId ? "Editar respuesta a comentarios" : "Crear respuesta a comentarios"}
               </h2>
               <button
                 onClick={handleCancelForm}
@@ -355,10 +355,10 @@ export function GrowthView({
               {/* Channel */}
               <div>
                 <label className="text-xs font-medium text-muted-foreground">
-                  Channel
+                  Canal
                 </label>
                 <select
-                  value={form.channelId}
+                  aria-label="Canal" value={form.channelId}
                   onChange={(e) =>
                     setForm((f) => ({ ...f, channelId: e.target.value }))
                   }
@@ -376,10 +376,10 @@ export function GrowthView({
               {/* Flow */}
               <div>
                 <label className="text-xs font-medium text-muted-foreground">
-                  Response Flow
+                  Flujo de respuesta
                 </label>
                 <select
-                  value={form.flowId}
+                  aria-label="Flujo de respuesta" value={form.flowId}
                   onChange={(e) =>
                     setForm((f) => ({ ...f, flowId: e.target.value }))
                   }
@@ -396,15 +396,15 @@ export function GrowthView({
               {/* Keywords */}
               <div>
                 <label className="text-xs font-medium text-muted-foreground">
-                  Keywords (comma-separated)
+                  Palabras clave separadas por comas
                 </label>
                 <input
                   type="text"
-                  value={form.keywords}
+                  aria-label="Palabras clave" value={form.keywords}
                   onChange={(e) =>
                     setForm((f) => ({ ...f, keywords: e.target.value }))
                   }
-                  placeholder="info, price, details"
+                  placeholder="información, precio, carta"
                   className="mt-1.5 w-full rounded-lg border border-border bg-card px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:ring-2 focus:ring-primary"
                 />
               </div>
@@ -412,10 +412,10 @@ export function GrowthView({
               {/* Match Type */}
               <div>
                 <label className="text-xs font-medium text-muted-foreground">
-                  Match Type
+                  Coincidencia
                 </label>
                 <select
-                  value={form.matchType}
+                  aria-label="Coincidencia" value={form.matchType}
                   onChange={(e) =>
                     setForm((f) => ({
                       ...f,
@@ -427,16 +427,16 @@ export function GrowthView({
                   }
                   className="mt-1.5 w-full rounded-lg border border-border bg-card px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary"
                 >
-                  <option value="contains">Contains</option>
-                  <option value="exact">Exact match</option>
-                  <option value="startsWith">Starts with</option>
+                  <option value="contains">Contiene</option>
+                  <option value="exact">Exacta</option>
+                  <option value="startsWith">Empieza por</option>
                 </select>
               </div>
 
               {/* Public reply text (optional) */}
               <div className="sm:col-span-2">
                 <label className="text-xs font-medium text-muted-foreground">
-                  Public Reply (optional)
+                  Respuesta pública opcional
                 </label>
                 <input
                   type="text"
@@ -444,19 +444,18 @@ export function GrowthView({
                   onChange={(e) =>
                     setForm((f) => ({ ...f, replyText: e.target.value }))
                   }
-                  placeholder="Check your DMs! We just sent you more info."
+                  placeholder="¡Te hemos enviado más información por privado!"
                   className="mt-1.5 w-full rounded-lg border border-border bg-card px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:ring-2 focus:ring-primary"
                 />
                 <p className="mt-1 text-[11px] text-muted-foreground/60">
-                  If set, this will be posted as a public reply to the matching
-                  comment before sending the DM.
+                  Si escribes una respuesta, se publicará en el comentario antes de enviar el mensaje privado.
                 </p>
               </div>
 
               {/* Post IDs (optional) */}
               <div className="sm:col-span-2">
                 <label className="text-xs font-medium text-muted-foreground">
-                  Specific Post IDs (optional, comma-separated)
+                  ID de publicaciones separados por comas (opcional)
                 </label>
                 <input
                   type="text"
@@ -464,12 +463,11 @@ export function GrowthView({
                   onChange={(e) =>
                     setForm((f) => ({ ...f, postIds: e.target.value }))
                   }
-                  placeholder="Leave empty to match comments on all posts"
+                  placeholder="En blanco para todas las publicaciones"
                   className="mt-1.5 w-full rounded-lg border border-border bg-card px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:ring-2 focus:ring-primary"
                 />
                 <p className="mt-1 text-[11px] text-muted-foreground/60">
-                  Limit this rule to specific Zernio post IDs. If empty, all posts
-                  on this channel are monitored.
+                  Introduce los ID de Zernio para limitar la regla. Si lo dejas vacío, se revisarán todas las publicaciones del canal.
                 </p>
               </div>
             </div>
@@ -479,7 +477,7 @@ export function GrowthView({
                 onClick={handleCancelForm}
                 className="rounded-lg border border-border px-4 py-2 text-sm font-medium text-foreground hover:bg-muted"
               >
-                Cancel
+                Cancelar
               </button>
               {editingId ? (
                 <button
@@ -489,7 +487,7 @@ export function GrowthView({
                   }
                   className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:opacity-90 disabled:opacity-50"
                 >
-                  {saving ? "Saving..." : "Save Changes"}
+                  {saving ? "Guardando…" : "Guardar cambios"}
                 </button>
               ) : (
                 <button
@@ -499,7 +497,7 @@ export function GrowthView({
                   }
                   className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:opacity-90 disabled:opacity-50"
                 >
-                  {creating ? "Creating..." : "Create Rule"}
+                  {creating ? "Creando…" : "Crear regla"}
                 </button>
               )}
             </div>
@@ -511,16 +509,16 @@ export function GrowthView({
           <div className="mt-8 rounded-xl border border-dashed border-input p-8 text-center">
             <MessageCircle className="mx-auto h-10 w-10 text-muted-foreground/50" />
             <h2 className="mt-3 text-lg font-semibold text-foreground">
-              Connect a channel first
+              Conecta primero un canal
             </h2>
             <p className="mt-2 text-sm text-muted-foreground">
-              You need at least one active channel to set up comment automation.
+              Necesitas un canal activo para automatizar las respuestas.
             </p>
             <a
               href="/dashboard/channels"
               className="mt-4 inline-flex rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:opacity-90"
             >
-              Go to Channels
+              Ir a canales
             </a>
           </div>
         )}
@@ -529,17 +527,16 @@ export function GrowthView({
           <div className="mt-8 rounded-xl border border-dashed border-input p-8 text-center">
             <MessageCircle className="mx-auto h-10 w-10 text-muted-foreground/50" />
             <h2 className="mt-3 text-lg font-semibold text-foreground">
-              Create a flow first
+              Crea primero un flujo
             </h2>
             <p className="mt-2 text-sm text-muted-foreground">
-              Publish at least one flow to use as the DM response when comments
-              match your keywords.
+              Publica un flujo para responder por privado a los comentarios que incluyan las palabras clave.
             </p>
             <Link
               href="/dashboard/flows"
               className="mt-4 inline-flex rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:opacity-90"
             >
-              Go to Flows
+              Ir a flujos
             </Link>
           </div>
         )}
@@ -548,11 +545,10 @@ export function GrowthView({
         {triggers.length > 0 && (
           <div className="mt-8">
             <h2 className="text-lg font-semibold text-foreground">
-              Active Comment Rules
+              Reglas de comentarios
             </h2>
             <p className="mt-1 text-sm text-muted-foreground">
-              When a comment matches a keyword, the linked flow sends a DM to
-              the commenter.
+              Cuando un comentario coincide, el flujo envía un mensaje privado a su autor.
             </p>
 
             <div className="mt-4 space-y-3">
@@ -590,7 +586,7 @@ export function GrowthView({
                                   : "bg-muted-foreground"
                               )}
                             />
-                            {trigger.is_active ? "Active" : "Paused"}
+                            {trigger.is_active ? "Activa" : "Pausada"}
                           </span>
 
                           {channel && (
@@ -603,7 +599,7 @@ export function GrowthView({
 
                           {!trigger.channel_id && (
                             <span className="text-xs text-muted-foreground">
-                              All channels
+                              Todos los canales
                             </span>
                           )}
                         </div>
@@ -624,24 +620,23 @@ export function GrowthView({
 
                         {/* Flow name */}
                         <p className="mt-2 text-xs text-muted-foreground">
-                          Flow:{" "}
+                          Flujo{" "}
                           <span className="font-medium text-foreground">
-                            {trigger.flows?.name || "Unknown"}
+                            {trigger.flows?.name || "Sin identificar"}
                           </span>
                         </p>
 
                         {/* Reply text preview */}
                         {config.replyText && (
                           <p className="mt-1 text-xs text-muted-foreground/60">
-                            Public reply: &ldquo;{config.replyText}&rdquo;
+                            Respuesta pública «{config.replyText}»
                           </p>
                         )}
 
                         {/* Post IDs */}
                         {config.postIds?.length ? (
                           <p className="mt-1 text-xs text-muted-foreground/60">
-                            Limited to {config.postIds.length} post
-                            {config.postIds.length !== 1 ? "s" : ""}
+                            Se aplica a {config.postIds.length} {config.postIds.length === 1 ? "publicación" : "publicaciones"}
                           </p>
                         ) : null}
                       </div>
@@ -651,7 +646,7 @@ export function GrowthView({
                         <button
                           onClick={() => handleStartEdit(trigger)}
                           className="rounded-lg p-2 text-muted-foreground/60 transition-colors hover:bg-muted hover:text-foreground"
-                          title="Edit rule"
+                          title="Editar regla"
                         >
                           <Pencil className="h-4 w-4" />
                         </button>
@@ -665,7 +660,7 @@ export function GrowthView({
                               : "text-muted-foreground/60 hover:bg-muted"
                           )}
                           title={
-                            trigger.is_active ? "Pause rule" : "Activate rule"
+                            trigger.is_active ? "Pausar regla" : "Activar regla"
                           }
                         >
                           {trigger.is_active ? (
@@ -678,7 +673,7 @@ export function GrowthView({
                           onClick={() => handleDelete(trigger.id)}
                           disabled={deletingId === trigger.id}
                           className="rounded-lg p-2 text-muted-foreground/60 transition-colors hover:bg-red-50 hover:text-red-600"
-                          title="Delete rule"
+                          title="Eliminar regla"
                         >
                           <Trash2 className="h-4 w-4" />
                         </button>
@@ -695,30 +690,30 @@ export function GrowthView({
         {recentLogs.length > 0 && (
           <div className="mt-8">
             <h2 className="text-lg font-semibold text-foreground">
-              Recent Activity
+              Actividad reciente
             </h2>
             <p className="mt-1 text-sm text-muted-foreground">
-              Latest processed comments and their outcomes.
+              Últimos comentarios procesados y resultados.
             </p>
 
-            <div className="mt-4 overflow-hidden rounded-xl border border-border">
+            <div className="mt-4 overflow-x-auto rounded-xl border border-border">
               <table className="w-full text-left text-sm">
                 <thead>
                   <tr className="border-b border-border bg-muted">
                     <th className="px-4 py-3 text-xs font-medium text-muted-foreground">
-                      Author
+                      Autor
                     </th>
                     <th className="px-4 py-3 text-xs font-medium text-muted-foreground">
-                      Comment
+                      Comentario
                     </th>
                     <th className="px-4 py-3 text-xs font-medium text-muted-foreground">
-                      Matched
+                      Coincidencia
                     </th>
                     <th className="px-4 py-3 text-xs font-medium text-muted-foreground">
-                      DM
+                      Mensaje privado
                     </th>
                     <th className="px-4 py-3 text-xs font-medium text-muted-foreground">
-                      Time
+                      Fecha
                     </th>
                   </tr>
                 </thead>
@@ -730,7 +725,7 @@ export function GrowthView({
                     >
                       <td className="px-4 py-3">
                         <p className="text-sm font-medium text-foreground">
-                          {log.author_name || log.author_username || "Unknown"}
+                          {log.author_name || log.author_username || "Sin identificar"}
                         </p>
                         {log.author_username && (
                           <p className="text-xs text-muted-foreground/60">
@@ -744,7 +739,7 @@ export function GrowthView({
                       <td className="px-4 py-3">
                         {log.matched_trigger_id ? (
                           <span className="inline-flex rounded-full bg-green-100 px-2 py-0.5 text-[10px] font-medium text-green-700">
-                            Yes
+                            Sí
                           </span>
                         ) : (
                           <span className="inline-flex rounded-full bg-muted px-2 py-0.5 text-[10px] font-medium text-muted-foreground">
@@ -755,7 +750,7 @@ export function GrowthView({
                       <td className="px-4 py-3">
                         {log.dm_sent ? (
                           <span className="inline-flex rounded-full bg-blue-100 px-2 py-0.5 text-[10px] font-medium text-blue-700">
-                            Sent
+                            Enviado
                           </span>
                         ) : log.error ? (
                           <span
@@ -798,7 +793,7 @@ function StatCard({
 }) {
   return (
     <div className="rounded-xl border border-border bg-card p-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-muted-foreground">{label}</p>
         <div className="text-muted-foreground/60">{icon}</div>
       </div>
@@ -818,14 +813,14 @@ function formatRelativeTime(dateStr: string): string {
   const diffMs = now - date;
   const diffMin = Math.floor(diffMs / 60000);
 
-  if (diffMin < 1) return "Just now";
-  if (diffMin < 60) return `${diffMin}m ago`;
+  if (diffMin < 1) return "Ahora";
+  if (diffMin < 60) return `Hace ${diffMin} min`;
 
   const diffHour = Math.floor(diffMin / 60);
-  if (diffHour < 24) return `${diffHour}h ago`;
+  if (diffHour < 24) return `Hace ${diffHour} h`;
 
   const diffDay = Math.floor(diffHour / 24);
-  if (diffDay < 7) return `${diffDay}d ago`;
+  if (diffDay < 7) return `Hace ${diffDay} d`;
 
   return new Date(dateStr).toLocaleDateString("es-ES", {
     month: "short",
