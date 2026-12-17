@@ -1,3 +1,5 @@
+import { studioReady } from "@/lib/studio-sync";
+import { StudioSyncButton } from "@/components/studio-sync-button";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { getWorkspace } from "@/lib/workspace";
@@ -17,7 +19,7 @@ export default async function ContactDetailPage({
   params: Promise<{ contactId: string }>;
 }) {
   const { contactId } = await params;
-  const { workspace, supabase } = await getWorkspace();
+  const { workspace, supabase, role } = await getWorkspace();
 
   const [contactRes, channelsRes, conversationsRes, customFieldsRes] =
     await Promise.all([
@@ -118,6 +120,7 @@ export default async function ContactDetailPage({
           </div>
         </div>
 
+        {studioReady(role, workspace) && <StudioSyncButton contactId={contact.id} />}
         {/* Tags */}
         {tags.length > 0 && (
           <div className="mt-3 flex flex-wrap gap-1.5">
