@@ -18,3 +18,17 @@ Sobre 6bfa254 se tradujeron seis activadores, tipos de coincidencia, campos y op
 - El lanzador local de Chromium carecía de ejecutable. Se usó Chromium de @sparticuz fuera del proyecto con Playwright. Se corrigió la resolución de PostCSS en el montaje de prueba.
 - A 360 px se revisaron dos capturas y el vídeo de los componentes aislados. Se añadió «Reserva» con «Empieza por», se activaron los mensajes directos y se alternó de todas a alguna condición. El operador «existe» ocultó el valor y al quitar esa regla se conservó «VIP». Sin desbordamiento horizontal en ambas capturas.
 - Juanma puede revisar la diferencia entre comentarios y mensajes directos, y el selector de condiciones. Falta validar en el dashboard con un flujo completo. Seguir por acciones, mensajes, IA y secuencias, después terminar historial y simulador. No publicar ni enviar mensajes reales.
+
+## Tercera revisión · 17/12/2026 · Editor y Difusiones
+
+Base de trabajo 381c9de en la PR #8. Se traducen acciones, mensajes, carruseles, respuestas de IA, inscripción en secuencias y resultados del simulador. Los nombres del usuario se mantienen. El simulador trataba todas las palabras como subcadenas. Ahora respeta coincidencia exacta, inicial o parcial, el formato antiguo y la ausencia de palabras. El motor de entrega no se modifica.
+
+Difusiones incluye estados, fechas, estadísticas, formulario, redacción, botones, filtros y operadores en español. Se ajusta la disposición móvil. Se conservan las claves internas y los valores JSON. Los mensajes de error externos pueden llegar en el idioma del servidor.
+
+### Verificación
+
+- Ejecutar npm ci, npx vitest run, npx tsc --noEmit y npx eslint. Resultado local de la rama con dependencias instaladas, 122 pruebas en 16 archivos, TypeScript correcto y ESLint con 45 avisos y cero errores. Diez pruebas nuevas en lib/editor-broadcast-es.test.ts.
+- Playwright y Chromium a 360 y 1280 px con componentes reales montados de forma aislada y Supabase simulado. Las solicitudes externas se bloquean. Revisados vídeos y capturas. Con modo exacto para «menú», «ver menú» se rechaza y «MENÚ» activa la etiqueta ficticia VIP.
+- Abrir Crear difusión, elegir destinatarios y cancelar. En el borrador «Menú de temporada», comprobar que el botón de envío solo se activa al escribir. No pulsar Enviar ahora. No se guardaron ni enviaron mensajes.
+
+Juanma puede revisar la claridad de los filtros Y/O y el aviso de todos los suscriptores. Para cerrar la PR falta validar navegación, guardado y reapertura de un borrador con una sesión de prueba en el dashboard, sin entrega real. El siguiente módulo independiente es Secuencias. La PR #7 de conexión firmada sigue separada.

@@ -24,6 +24,7 @@ import {
 } from "lucide-react";
 import {
   simulateFlow,
+  displayName,
   type SimulationStep,
   type SimulationResult,
 } from "@/lib/flow-engine/simulator";
@@ -91,7 +92,7 @@ export function TestPanel({
   onClose,
   onHighlightNode,
 }: TestPanelProps) {
-  const [message, setMessage] = useState("help");
+  const [message, setMessage] = useState("ayuda");
   const [tags, setTags] = useState("");
   const [result, setResult] = useState<SimulationResult | null>(null);
 
@@ -120,8 +121,8 @@ export function TestPanel({
         return (
           <div>
             <span className="text-xs text-muted-foreground">
-              Type: {r.triggerType}
-              {r.keywords && ` | Keywords: ${r.keywords.join(", ")}`}
+              Tipo: {displayName(r.triggerType)}
+              {r.keywords && ` | Palabras clave: ${r.keywords.join(", ")}`}
             </span>
             <div className="mt-1">
               {r.matched ? (
@@ -184,7 +185,7 @@ export function TestPanel({
                 ) : (
                   <XCircle className="h-3 w-3" />
                 )}
-                {r.result ? "TRUE" : "FALSE"} &rarr; {r.path} path
+                Rama «{r.result ? "Sí" : "No"}»
               </span>
             </div>
           </div>
@@ -215,7 +216,7 @@ export function TestPanel({
       case "split":
         return (
           <p className="text-xs text-muted-foreground">
-            Randomly selected: <strong>{r.selectedPath}</strong> (weight:{" "}
+            Ruta aleatoria: <strong>{r.selectedPath}</strong> (peso:{" "}
             {r.weight})
           </p>
         );
@@ -224,7 +225,7 @@ export function TestPanel({
         return (
           <p className="text-xs text-muted-foreground">
             Esperaría al siguiente mensaje del usuario{" "}
-            <span className="text-amber-600">(paused)</span>
+            <span className="text-amber-600">(en pausa)</span>
           </p>
         );
 
@@ -238,7 +239,7 @@ export function TestPanel({
       case "go_to_flow":
         return (
           <p className="text-xs text-muted-foreground">
-            Would jump to flow: <span className="font-mono">{r.flowId}</span>
+            Pasaría al flujo: <span className="font-mono">{r.flowId}</span>
           </p>
         );
 
@@ -267,14 +268,14 @@ export function TestPanel({
       case "comment_reply":
         return (
           <div className="rounded-lg bg-primary/10 px-3 py-2 text-xs">
-            {r.text || "(empty)"}
+            {r.text || "(sin texto)"}
           </div>
         );
 
       case "private_reply":
         return (
           <div className="rounded-lg bg-primary/10 px-3 py-2 text-xs">
-            {r.text || "(empty)"}
+            {r.text || "(sin texto)"}
           </div>
         );
 
