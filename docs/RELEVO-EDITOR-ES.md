@@ -52,3 +52,5 @@ Playwright con Chromium a 360 y 1280 px. Cinco componentes montados por separado
 Juanma puede revisar la redacción de las plantillas y los filtros de captación. Antes de fusionar, validar en el dashboard autenticado la creación y reapertura de borradores y el recorrido de captación de varias respuestas con campos ficticios. Sin publicar ni enviar. Verificar las variantes de mayúsculas de la condición de ayuda. Después, sincronización de clientes con consentimiento y quejas con deduplicación. La PR #7 continúa separada.
 
 Ver [ensayo de integración con Studio](ATENCION-SYNC-ENSAYO.md) para pruebas y pendientes del 17/12.
+
+La cola automática sustituye la lectura manual de mensajes. Ver el apartado de aceptación pendiente en ATENCION-SYNC-ENSAYO.md antes de fusionar.

@@ -67,6 +67,12 @@ export interface SequenceStep {
 export interface Database {
   public: {
     Tables: {
+      studio_outbox: {
+        Row: {id:string;workspace_id:string;restaurant_id:string;contact_id:string;channel_id:string;source_id:string;sent_at:string;priority:number;body:string|null;retry_at:string};
+        Insert: {workspace_id:string;restaurant_id:string;contact_id:string;channel_id:string;source_id:string;sent_at:string;priority:number;body:string|null};
+        Update: {body?:string|null;retry_at?:string};
+        Relationships: [];
+      };
       workspaces: {
         Row: {
           id: string;

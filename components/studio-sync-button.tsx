@@ -6,7 +6,7 @@ export function StudioSyncButton({ contactId }: { contactId: string }) {
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
   return <section className="mt-4 rounded-lg border p-3 text-sm">
-    <p>Ensayo con datos ficticios. Se revisan la última decisión sobre la ficha y las 20 quejas más recientes dirigidas al restaurante.</p>
+    <p>Ensayo con datos ficticios. Los mensajes válidos se sincronizan automáticamente. Puedes reintentar hasta 20 pendientes por lote.</p>
     <details className="my-2">
       <summary>Mensajes válidos del cliente</summary>
       <ul className="ml-4 list-disc">
@@ -14,7 +14,7 @@ export function StudioSyncButton({ contactId }: { contactId: string }) {
         <li>Retiro mi autorización para Studio</li>
         <li>Enviar queja al restaurante: seguido de 10 a 960 caracteres.</li>
       </ul>
-      <p>La retirada se aplica al volver a sincronizar. Las quejas se envían sin adjuntar la ficha.</p>
+      <p>Las retiradas tienen prioridad. Las quejas se envían sin adjuntar la ficha.</p>
     </details>
     <button className="my-2 rounded-lg bg-primary px-3 py-2 text-primary-foreground" disabled={busy}
       onClick={async () => {
