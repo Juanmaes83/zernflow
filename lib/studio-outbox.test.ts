@@ -21,6 +21,17 @@ function setup(){
   return {db,send,push};
 }
 
+it("envía el código de acceso de Vercel a Studio solo si está configurado",async()=>{
+  const {send,push}=setup();
+  await push("x1",grant);
+  expect(new Headers(send.mock.calls[0][1].headers).get("x-vercel-protection-bypass")).toBeNull();
+  vi.stubEnv("RESTAURANT_WEB_BYPASS","codigo-de-prueba");
+  await push("x2",complaint+" Faltaba un plato");
+  const last=send.mock.calls.at(-1)!;
+  expect(String(last[0])).toBe("https://studio.invalid/api/contact");
+  expect(new Headers(last[1].headers).get("x-vercel-protection-bypass")).toBe("codigo-de-prueba");
+  expect(new Headers(last[1].headers).get("content-type")).toBe("application/json");
+});
 it("descarta otro espacio y producción antes del envío",async()=>{
   const {send,push}=setup();
   await push("1",grant,"otro");

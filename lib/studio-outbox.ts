@@ -63,8 +63,12 @@ export async function drainStudio(db:DB,workspace:string,contact?:string,automat
     if (!person) throw new Error("Contacto no disponible");
     const event=studioEvent(workspace,person,{id:row.id,created_at:row.sent_at,direction:"inbound",text:row.body});
     if (!event) throw new Error("Evento inválido");
+    // La vista previa de Studio está protegida: sin el código de acceso, Vercel desvía la entrega.
+    const headers:Record<string,string>={"Content-Type":"application/json"};
+    const bypass=process.env.RESTAURANT_WEB_BYPASS?.trim();
+    if (bypass) headers["x-vercel-protection-bypass"]=bypass;
     const response=await fetch(origin+"/api/contact",{
-      method:"POST",headers:{"Content-Type":"application/json"},
+      method:"POST",headers,
       body:JSON.stringify(signedBody(restaurant,event,key)),
       redirect:"error",cache:"no-store",signal:AbortSignal.timeout(2000),
     });
