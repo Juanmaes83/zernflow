@@ -8,6 +8,25 @@ import type { Node, Edge } from "@xyflow/react";
 
 // --- Types ---
 
+const labels = new Map<string, string>(Object.entries({
+  action: "Acción", sendMessage: "Enviar mensaje", aiResponse: "Respuesta de IA",
+  addTag: "Añadir etiqueta", removeTag: "Quitar etiqueta", delay: "Espera",
+  condition: "Condición", abSplit: "Prueba A/B", smartDelay: "Espera inteligente",
+  setCustomField: "Asignar campo", httpRequest: "Solicitud HTTP", goToFlow: "Ir a otro flujo",
+  humanTakeover: "Pasar a un agente", subscribe: "Suscribir", unsubscribe: "Dar de baja",
+  enrollSequence: "Inscribir en secuencia", commentReply: "Respuesta a comentario",
+  privateReply: "Respuesta privada", tag: "Etiqueta", platform: "Plataforma",
+  custom_field: "Campo personalizado", is_subscribed: "Suscripción activa",
+  last_interaction: "Última interacción", equals: "es igual a", not_equals: "es distinto de",
+  contains: "contiene", exists: "existe", gt: "es mayor que", lt: "es menor que",
+  keyword: "Palabra clave", postback: "Clic en un botón", quick_reply: "Respuesta rápida",
+  welcome: "Bienvenida", default: "Respuesta predeterminada", comment_keyword: "Palabra en un comentario",
+}));
+
+export function displayName(value: string) {
+  return labels.get(value) ?? value;
+}
+
 export interface SimulationStep {
   nodeId: string;
   nodeType: string;
@@ -125,7 +144,7 @@ export function simulateFlow(
   // 1. Find trigger node
   const triggerNode = nodes.find((n) => n.type === "trigger");
   if (!triggerNode) {
-    errors.push("No trigger node found");
+    errors.push("Falta un bloque activador.");
     return { steps, errors, completed: false };
   }
 
@@ -137,17 +156,22 @@ export function simulateFlow(
   // so matching, the result payload, and the error log render real keywords instead
   // of "[object Object]".
   const rawKeywords =
-    (triggerData.keywords as Array<string | { value: string }>) || [];
+    (triggerData.keywords as Array<string | { value: string; matchType?: string }>) || [];
   const keywords = rawKeywords
     .map((k) => (typeof k === "string" ? k : k?.value ?? ""))
     .filter((k) => k.length > 0);
   let triggerMatched = false;
 
   if (triggerType === "keyword") {
-    const msg = config.incomingMessage.toLowerCase();
-    triggerMatched =
-      keywords.length === 0 ||
-      keywords.some((k) => msg.includes(k.toLowerCase()));
+    const msg = config.incomingMessage.toLowerCase().trim();
+    triggerMatched = rawKeywords.some((item) => {
+      const term = (typeof item === "string" ? item : item?.value ?? "").toLowerCase();
+      if (!term) return false;
+      const mode = (typeof item === "object" && item.matchType) || triggerData.matchType || "contains";
+      if (mode === "exact") return msg === term;
+      if (mode === "startsWith") return msg.startsWith(term);
+      return mode === "contains" && msg.includes(term);
+    });
   } else if (triggerType === "welcome" || triggerType === "default") {
     triggerMatched = true;
   }
@@ -155,7 +179,7 @@ export function simulateFlow(
   steps.push({
     nodeId: triggerNode.id,
     nodeType: "trigger",
-    nodeLabel: (triggerData.label as string) || "Trigger",
+    nodeLabel: (triggerData.label as string) || "Activador",
     result: {
       type: "trigger",
       matched: triggerMatched,
@@ -166,7 +190,7 @@ export function simulateFlow(
 
   if (!triggerMatched) {
     errors.push(
-      `Trigger did not match. Keywords: [${keywords.join(", ")}], Message: "${config.incomingMessage}"`
+      `El mensaje no coincide. Palabras clave: [${keywords.join(", ")}], mensaje: "${config.incomingMessage}"`
     );
     return { steps, errors, completed: false };
   }
@@ -174,7 +198,7 @@ export function simulateFlow(
   // 2. Follow edges from trigger
   const firstEdge = edges.find((e) => e.source === triggerNode.id);
   if (!firstEdge) {
-    errors.push("Trigger has no outgoing connection");
+    errors.push("Conecta el activador al siguiente bloque.");
     return { steps, errors, completed: false };
   }
 
@@ -187,12 +211,12 @@ export function simulateFlow(
     stepCount++;
     const node = nodes.find((n) => n.id === currentNodeId);
     if (!node) {
-      errors.push(`Node not found: ${currentNodeId}`);
+      errors.push(`Bloque no encontrado: ${currentNodeId}`);
       break;
     }
 
     const data = node.data as Record<string, unknown>;
-    const label = (data.label as string) || node.type || "Unknown";
+    const label = (data.label as string) || displayName(String(data.actionType || node.type || "Bloque"));
     let nextHandle: string | undefined;
     let shouldPause = false;
 
@@ -263,7 +287,7 @@ export function simulateFlow(
           result: {
             type: "condition",
             conditions: conditions.map(
-              (c) => `${c.field} ${c.operator} "${c.value}"`
+              (c) => `${displayName(c.field)} ${displayName(c.operator)} "${c.value}"`
             ),
             result: passed,
             path: passed ? "true" : "false",
@@ -301,8 +325,8 @@ export function simulateFlow(
             actionType,
             detail:
               actionType === "addTag" || actionType === "add"
-                ? `Add tag: ${tagName}`
-                : `Remove tag: ${tagName}`,
+                ? `Añadir etiqueta: ${tagName}`
+                : `Quitar etiqueta: ${tagName}`,
           },
         });
         break;
@@ -313,11 +337,11 @@ export function simulateFlow(
         const tagName = (data.tagName as string) || "";
         const fieldSlug = (data.fieldSlug as string) || "";
         const fieldValue = (data.value as string) || "";
-        let detail = actionType;
-        if (actionType === "addTag") detail = `Add tag: ${tagName}`;
-        else if (actionType === "removeTag") detail = `Remove tag: ${tagName}`;
+        let detail = displayName(actionType);
+        if (actionType === "addTag") detail = `Añadir etiqueta: ${tagName}`;
+        else if (actionType === "removeTag") detail = `Quitar etiqueta: ${tagName}`;
         else if (actionType === "setCustomField")
-          detail = `Set ${fieldSlug} = ${fieldValue}`;
+          detail = `Asignar ${fieldSlug} = ${fieldValue}`;
         steps.push({
           nodeId: node.id,
           nodeType: "action",
@@ -337,7 +361,7 @@ export function simulateFlow(
           result: {
             type: "action",
             actionType: "setCustomField",
-            detail: `Set ${slug} = ${value}`,
+            detail: `Asignar ${slug} = ${value}`,
           },
         });
         break;
@@ -482,7 +506,7 @@ export function simulateFlow(
           nodeLabel: label,
           result: {
             type: "error",
-            message: `Unknown node type: ${node.type}`,
+            message: `Tipo de bloque desconocido: ${node.type}`,
           },
         });
       }
@@ -511,7 +535,7 @@ export function simulateFlow(
       steps.push({
         nodeId: node.id,
         nodeType: "end",
-        nodeLabel: "End",
+        nodeLabel: "Fin",
         result: { type: "flow_end" },
       });
       return { steps, errors, completed: true };
@@ -521,7 +545,7 @@ export function simulateFlow(
   }
 
   if (stepCount >= maxSteps) {
-    errors.push("Simulation stopped: exceeded 50 steps (possible loop)");
+    errors.push("La prueba se detuvo tras 50 pasos. Comprueba si hay un bucle.");
   }
 
   return { steps, errors, completed: stepCount < maxSteps };

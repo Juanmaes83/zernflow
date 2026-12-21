@@ -1,3 +1,5 @@
+import { studioReady } from "@/lib/studio-sync";
+import { StudioSyncButton } from "@/components/studio-sync-button";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { getWorkspace } from "@/lib/workspace";
@@ -17,7 +19,7 @@ export default async function ContactDetailPage({
   params: Promise<{ contactId: string }>;
 }) {
   const { contactId } = await params;
-  const { workspace, supabase } = await getWorkspace();
+  const { workspace, supabase, role } = await getWorkspace();
 
   const [contactRes, channelsRes, conversationsRes, customFieldsRes] =
     await Promise.all([
@@ -54,7 +56,7 @@ export default async function ContactDetailPage({
     .filter(Boolean) as { id: string; name: string; color: string | null }[];
 
   function formatDate(dateStr: string | null): string {
-    if (!dateStr) return "Never";
+    if (!dateStr) return "Nunca";
     return new Date(dateStr).toLocaleDateString("es-ES", {
       month: "short",
       day: "numeric",
@@ -67,57 +69,58 @@ export default async function ContactDetailPage({
   return (
     <div className="flex h-full flex-col">
       {/* Header */}
-      <div className="border-b border-border px-8 py-6">
+      <div className="border-b border-border px-4 py-6 sm:px-8">
         <Link
           href="/dashboard/contacts"
           className="mb-4 inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
-          Back to contacts
+          Volver a clientes
         </Link>
-        <div className="flex items-center gap-4">
+        <div className="flex flex-wrap items-center gap-4">
           <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-muted text-lg font-semibold">
             {contact.avatar_url ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img
                 src={contact.avatar_url}
-                alt={contact.display_name || "Contact"}
+                alt={contact.display_name || "Cliente"}
                 className="h-12 w-12 rounded-full object-cover"
               />
             ) : (
               contact.display_name?.[0]?.toUpperCase() ?? "?"
             )}
           </div>
-          <div>
-            <h1 className="text-xl font-bold">
-              {contact.display_name ?? "Unknown"}
+          <div className="min-w-0 flex-1">
+            <h1 className="break-words text-xl font-bold">
+              {contact.display_name ?? "Sin identificar"}
             </h1>
-            <div className="mt-0.5 flex items-center gap-3 text-sm text-muted-foreground">
+            <div className="mt-0.5 flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
               {contact.email && (
-                <span className="flex items-center gap-1">
+                <span className="flex min-w-0 items-center gap-1 break-all">
                   <Mail className="h-3 w-3" />
-                  {contact.email}
+                  <span>{contact.email}</span>
                 </span>
               )}
               <span className="flex items-center gap-1">
                 <Calendar className="h-3 w-3" />
-                Last active {formatDate(contact.last_interaction_at)}
+                Última actividad {formatDate(contact.last_interaction_at)}
               </span>
               {contact.is_subscribed ? (
                 <span className="flex items-center gap-1 text-green-600">
                   <CheckCircle className="h-3 w-3" />
-                  Subscribed
+                  Suscrito
                 </span>
               ) : (
                 <span className="flex items-center gap-1">
                   <XCircle className="h-3 w-3" />
-                  Unsubscribed
+                  Sin suscripción
                 </span>
               )}
             </div>
           </div>
         </div>
 
+        {studioReady(role, workspace) && <StudioSyncButton contactId={contact.id} />}
         {/* Tags */}
         {tags.length > 0 && (
           <div className="mt-3 flex flex-wrap gap-1.5">
@@ -143,15 +146,15 @@ export default async function ContactDetailPage({
       </div>
 
       {/* Content */}
-      <div className="flex-1 overflow-auto px-8 py-6">
+      <div className="flex-1 overflow-auto px-4 py-6 sm:px-8">
         <div className="grid gap-6 lg:grid-cols-2">
           {/* Connected channels */}
           <div>
             <h2 className="mb-3 text-sm font-semibold uppercase text-muted-foreground">
-              Connected Channels
+              Canales conectados
             </h2>
             {channels.length === 0 ? (
-              <p className="text-sm text-muted-foreground/60">No channels</p>
+              <p className="text-sm text-muted-foreground/60">Sin canales</p>
             ) : (
               <div className="space-y-2">
                 {channels.map((cc) => {
@@ -172,7 +175,7 @@ export default async function ContactDetailPage({
                       />
                       <div>
                         <p className="text-sm font-medium">
-                          {ch?.display_name ?? ch?.username ?? "Unknown"}
+                          {ch?.display_name ?? ch?.username ?? "Sin identificar"}
                         </p>
                         <p className="text-xs text-muted-foreground">
                           {ch?.platform} ·{" "}
@@ -191,11 +194,11 @@ export default async function ContactDetailPage({
           {/* Conversations */}
           <div>
             <h2 className="mb-3 text-sm font-semibold uppercase text-muted-foreground">
-              Conversations
+              Conversaciones
             </h2>
             {conversations.length === 0 ? (
               <p className="text-sm text-muted-foreground/60">
-                No conversations
+                Sin conversaciones
               </p>
             ) : (
               <div className="space-y-2">
@@ -211,16 +214,16 @@ export default async function ContactDetailPage({
                       size={16}
                     />
                     <div className="min-w-0 flex-1">
-                      <div className="flex items-center justify-between gap-2">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
                         <p className="text-xs font-medium capitalize text-muted-foreground">
-                          {conv.platform} · {conv.status}
+                          {conv.platform} · {{ open: "Abierta", closed: "Cerrada", snoozed: "Pospuesta" }[conv.status] ?? conv.status}
                         </p>
                         <p className="text-[10px] text-muted-foreground/60">
                           {formatDate(conv.last_message_at)}
                         </p>
                       </div>
                       <p className="mt-0.5 truncate text-sm">
-                        {conv.last_message_preview || "No messages"}
+                        {conv.last_message_preview || "Sin mensajes"}
                       </p>
                     </div>
                   </Link>
@@ -233,18 +236,18 @@ export default async function ContactDetailPage({
           {customFields.length > 0 && (
             <div>
               <h2 className="mb-3 text-sm font-semibold uppercase text-muted-foreground">
-                Custom Fields
+                Campos personalizados
               </h2>
               <div className="space-y-2">
                 {customFields.map((cf, i) => (
                   <div
                     key={i}
-                    className="flex items-center justify-between rounded-lg border border-border p-3"
+                    className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border p-3"
                   >
                     <span className="text-sm text-muted-foreground">
                       {(
                         cf.custom_field_definitions as { name?: string }
-                      )?.name ?? "Field"}
+                      )?.name ?? "Campo"}
                     </span>
                     <span className="text-sm font-medium">{cf.value}</span>
                   </div>

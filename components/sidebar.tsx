@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useSyncExternalStore } from "react";
+import { useState, useSyncExternalStore } from "react";
 import {
   GitBranch,
   MessageSquare,
@@ -58,6 +58,7 @@ export function Sidebar({
   user: { id: string; email?: string };
   workspaces: WorkspaceItem[];
 }) {
+  const [open, setOpen] = useState(false);
   const pathname = usePathname();
   const router = useRouter();
   const supabase = createClient();
@@ -80,7 +81,22 @@ export function Sidebar({
   }
 
   return (
-    <div className="flex h-full w-60 flex-col border-r border-border bg-sidebar">
+    <div className="relative z-30 shrink-0 md:h-full md:w-60" onKeyDown={e => {
+      if (e.key === "Escape") {
+        setOpen(false);
+        document.getElementById("panel-menu")?.focus();
+      }
+    }}>
+      <button id="panel-menu" aria-expanded={open} aria-controls="panel-nav"
+        className="flex w-full items-center gap-3 border-b bg-sidebar px-4 py-3 text-sm md:hidden"
+        onClick={() => setOpen(!open)}>
+        <span>{open ? "Cerrar menú" : "Menú"}</span>
+        <span className="truncate font-semibold">{workspace.name}</span>
+      </button>
+      <div id="panel-nav" className={cn(
+        "absolute inset-x-0 top-full max-h-[calc(100dvh-3rem)] flex-col overflow-y-auto border-r border-border bg-sidebar shadow-lg md:static md:flex md:h-full md:max-h-none md:shadow-none",
+        open ? "flex" : "hidden"
+      )}>
       <div className="border-b border-sidebar-border px-3 py-3">
         <WorkspaceSwitcher current={workspace} workspaces={workspaces} />
       </div>
@@ -92,6 +108,7 @@ export function Sidebar({
             <Link
               key={item.name}
               href={item.href}
+              onClick={() => setOpen(false)}
               className={cn(
                 "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
                 isActive
@@ -121,6 +138,7 @@ export function Sidebar({
           <LogOut className="h-4 w-4" />
           Cerrar sesión
         </button>
+      </div>
       </div>
     </div>
   );

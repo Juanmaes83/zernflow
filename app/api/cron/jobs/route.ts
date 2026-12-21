@@ -1,3 +1,4 @@
+import { drainStudio } from "@/lib/studio-outbox";
 import { NextRequest, NextResponse } from "next/server";
 import { createServiceClient } from "@/lib/supabase/server";
 import { FlowLoadError, resumeSession } from "@/lib/flow-engine/engine";
@@ -45,6 +46,11 @@ export async function GET(request: NextRequest) {
   }
 
   const supabase = await createServiceClient();
+
+  if (process.env.ATTENTION_SYNC_TEST === "1" && process.env.ATTENTION_WORKSPACE_ID) {
+    try { await drainStudio(supabase, process.env.ATTENTION_WORKSPACE_ID); }
+    catch { console.error("No se pudo procesar la cola de Studio"); }
+  }
 
   // Prune the webhook idempotency ledger; ids only matter for Zernio's retry
   // window (hours), so anything older than 48h is dead weight.
